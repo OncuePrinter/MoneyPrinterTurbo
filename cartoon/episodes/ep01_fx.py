@@ -12,7 +12,7 @@ def draw(im,t):
     if NO<=t<at('bbq',2.75): cross(im,770,990,popk(t-NO,.12)*.95)
     if at('tent',3.3)<t<at('tent',6.4): put(im,lab('Still too cold? Go to a warm shelter.',52,Wt,bg=(30,40,70)),W/2,450,popk(t-at('tent',3.3)))
 def sound(m):
-    w=nz(TOT+.1,150,700)[:n]; lv=np.full(len(w),.05)
+    w=.5*nz(TOT+.1,2500,7000)[:n]; lv=np.full(len(w),.05)
     for a,b,g_ in((0,S['open']['t'],.8),(at('dark',.9),S['oneroom']['t'],.7),(S['click']['t'],HAPPY,.8)): lv[int(a*SR):int(b*SR)]=g_
     fxb[:len(w)]+=w*np.convolve(lv,np.ones(9600)/9600,'same')*.4
     add(fxb,boom(),0,1.4); add(fxb,whoosh(.5),S['open']['t'],.9); cluck(at('open',1.5)); add(fxb,sweep(900,100,.8),at('dark',.9),.4); add(fxb,boom(),at('dark',1.6),.9)

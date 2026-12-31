@@ -1,6 +1,6 @@
 """High-energy edit: white-bubble captions, punch zooms, shakes, beat. Retimes drawn frames to a new voice.
-usage: compose2.py EPISODE_FX.py OUT.mp4   env OUT (frames f/, timing_old.json = timing frames were drawn to, voice.json + v2_*.wav = new voice)"""
-import multiprocessing as mp,json,os,subprocess,sys,importlib.util,numpy as np,soundfile as sf
+usage (see voice3.py, voice2b.py for the voice first): compose2.py EPISODE_FX.py OUT.mp4   env OUT (frames f/, timing_old.json = timing frames were drawn to, voice.json + v2_*.wav = new voice)"""
+import multiprocessing as mp,voicefx,json,os,subprocess,sys,importlib.util,numpy as np,soundfile as sf
 from PIL import Image,ImageDraw,ImageFont,ImageEnhance
 from scipy.signal import butter,sosfilt,resample_poly
 R=os.path.expanduser('~/work/'); O=os.environ['OUT']+'/'; OF=30; W,H=1080,1920; SR=48000; TAIL=1.3
@@ -55,6 +55,8 @@ def captions(im,t):
                 d.text((x,84),tx,font=f,fill=Wt if on else K,anchor='lm'); x+=l+sp
             put(im,b,W/2,1385,.8+.2*popk(t-c[0][1]+.03,.14)); return
 sp=importlib.util.spec_from_file_location('fx',sys.argv[1]); fx=importlib.util.module_from_spec(sp); fx.__dict__.update({k:v for k,v in globals().items() if k[:2]!='__'}); sp.loader.exec_module(fx)
+KEYW=[a for c in chunks for w,a,b in c if len(w.strip('.,!?'))>1 and w.strip('.,!?').isupper()]      # words in CAPS get a thump and a kick
+fx.HITS+= [(a,9) for a in KEYW if all(abs(a-h[0])>.25 for h in fx.HITS)]
 SENT=[s['t']+q[1] for s in shots for q in s['s']]; CUTS=[s['t'] for s in shots]
 def camera(b,t):
     i=max([k for k,x in enumerate(SENT) if x<=t+1e-6] or [0]); a=t-SENT[i]; z=[1.0,1.09,1.04][i%3]+.018*a
@@ -82,6 +84,7 @@ def audio():
     for s in shots:
         x,sr=sf.read(O+f"v2_{s['n']}.wav"); add(vo,resample_poly(x,SR,sr),s['t'])
     for c in CUTS[1:]: add(fxb,whoosh(.26),c-.12,.55)
+    for a in KEYW: add(fxb,boom(),a,1.3); add(fxb,nz(.09,1500,7000)*np.exp(-np.linspace(0,6,int(.09*SR))),a,.5)
     fx.__dict__.update({k:v for k,v in globals().items() if k[:2]!='__'}); fx.sound(None)
     bt=60/132/2; hard=lambda t:any(a<=t<b for a,b in fx.DROPS); i=0       # eighth notes at 132 bpm
     A=[57,57,60,64,62,60,57,60,53,53,57,60,59,57,55,56]; B=[60,64,67,72,71,67,64,67,65,69,72,77,74,71,67,71]
@@ -94,9 +97,13 @@ def audio():
             if q%8==4: add(mu,nz(.13,900,7000)*np.exp(-np.linspace(0,6,int(.13*SR))),t,.42); add(mu,tn(190,.1,25),t,.3)
             add(mu,nz(.035,6000,14000)*np.linspace(1,0,int(.035*SR)),t,.13 if q%2 else .07)
         i+=1
-    v=vo/np.sqrt(np.mean(vo[abs(vo)>.01]**2)); v=np.tanh(v*.55)*.36; hp=sosfilt(butter(2,3000,'high',fs=SR,output='sos'),v); v=v+.35*hp
-    e=np.sqrt(np.convolve(v**2,np.ones(4800)/4800,'same')); duck=1-.55*np.clip(e/.09,0,1)
-    x=v+fxb*.26+mu*.24*duck; x=np.tanh(x*1.1); x/=abs(x).max()/.9; sf.write(O+'mix2.wav',np.stack([x,x],1),SR)
+    v=voicefx.voice(vo,SR); e=voicefx.env(v,SR,.12); talk=np.clip(e/.03,0,1); from scipy.ndimage import maximum_filter1d,uniform_filter1d
+    talk=uniform_filter1d(maximum_filter1d(talk,int(.35*SR)),int(.2*SR))                   # stays down through short gaps, no pumping
+    mu2=voicefx.peq(voicefx.peq(mu,SR,1500,-7,.5),SR,300,-3,.7); k=float(os.environ.get('MUSIC','1'))
+    x=v+k*(fxb*.17*(1-.6*talk)+mu2*.13*(1-.62*talk)); vo[:]=v
+    for i in range(3):
+        y=voicefx.limit(x,SR); sf.write(O+'mix2.wav',np.stack([y,y],1),SR,subtype='FLOAT'); x=x*10**((-14.2-voicefx.lufs(O+'mix2.wav'))/20)
+    y=voicefx.limit(x,SR); sf.write(O+'mix2.wav',np.stack([y,y],1),SR)
 last=[None,None]
 def frame(k):
     t=k/OF; s=[q for q in shots if q['t']<=t+1e-6][-1]; f=min(s['N']-1,int(drawn(s,min(t,END-.001))*12)); q=f"{O}f/{s['n']}/{f:04d}.png"
@@ -107,7 +114,8 @@ def frame(k):
     return im.tobytes()
 if __name__=='__main__':
     audio()
-    p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(OF),'-i','-','-i',O+'mix2.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=7','-c:v','libx264','-crf','20','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','160k','-movflags','+faststart','-shortest',sys.argv[2]],stdin=subprocess.PIPE)
+    if sys.argv[2]=='audio': sys.exit()
+    p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(OF),'-i','-','-i',O+'mix2.wav','-c:v','libx264','-crf','20','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','256k','-movflags','+faststart','-shortest',sys.argv[2]],stdin=subprocess.PIPE)
     with mp.get_context('fork').Pool(4) as P:
         for x in P.imap(frame,range(int(TOT*OF)),8): p.stdin.write(x)
     p.stdin.close(); p.wait(); print('done',round(TOT,1))
