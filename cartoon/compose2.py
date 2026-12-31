@@ -81,7 +81,7 @@ def camera(b,t):
         q=t-h
         if 0<=q<.4: dx+=amp*np.sin(q*95)*(1-q/.4); dy+=amp*np.cos(q*80)*(1-q/.4); z+=.05*(1-q/.4)
     w,h=b.width/z,b.height/z; cx=min(max(b.width/2+dx,w/2),b.width-w/2); cy=min(max(b.height*.52+dy,h/2),b.height-h/2)
-    return b.resize((W,H),3,box=(cx-w/2,cy-h/2,cx+w/2,cy+h/2))
+    return b.resize((W,H),3,box=(max(0,cx-w/2),max(0,cy-h/2),min(b.width,cx+w/2),min(b.height,cy+h/2)))
 # ---------- sound
 n=int(TOT*SR)+1; vo=np.zeros(n); fxb=np.zeros(n); mu=np.zeros(n); rng=np.random.default_rng(1)
 def add(b,x,t,g=1): i=max(0,int(t*SR)); x=x[:max(0,n-i)]; b[i:i+len(x)]+=x*g

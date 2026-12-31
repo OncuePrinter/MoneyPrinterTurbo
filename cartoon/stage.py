@@ -63,7 +63,7 @@ def reset():
     """hide every prop registered in ALL, put characters back to neutral"""
     show(you.root,1); show(kev.root,1)
     for o in ALL: show(o,0)
-    you.root.scale=kev.root.scale=(1,1,1)
+    you.root.scale=kev.root.scale=(1,1,1); you.legs.rotation_euler=(0,0,0); you.root.rotation_mode='XYZ'
 def run(g):
     OUT=os.environ['OUT']; tim=[(n,d) for n,d,_ in json.load(open(OUT+'/timing.json'))]; shots={k[2:]:v for k,v in g.items() if k.startswith('s_')}; mode=sys.argv[1]; names=sys.argv[2:]
     if mode=='still':
