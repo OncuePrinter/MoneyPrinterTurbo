@@ -14,3 +14,4 @@
 *.otf binary
 *.woff binary
 *.woff2 binary
+posting_app/start.bat text eol=crlf
