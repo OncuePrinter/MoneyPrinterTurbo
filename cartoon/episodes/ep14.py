@@ -47,18 +47,18 @@ def streaks(t,v=14):
 def incar(t,shake=1): show(car); [show(w_) for w_ in wins]; car.location=(0,0,.05+.02*sin(t*31)*shake); you.root.location=(-.32,-.12,.42); you.z0=.42+.02*sin(t*31)*shake; you.root.rotation_euler=(0,0,-pi/2+.42); show(kev.root,0)
 HOLD=dict(la=(1.25,-.1),ra=(1.25,.1))
 def well(t,p,kick=0): sky((.7,.7,.75),.5); lights(420,260,120); show(foot); show(leg); show(you.root,0); ped.rotation_euler=(0,.42*p,0); gas.rotation_euler=(0,0,0); a=.42*p; leg.location=(-.95-1.28*sin(a)+.52,.30,1.80-1.28*cos(a)-.02); leg.rotation_euler=(0,-.28+.1*p,0)
-def under(t,p,flat=0): kev.root.location=(-1.42 if not flat else -1.18,.32,.0); kev.z0=0; kev.root.rotation_euler=(0,0,-pi/2-.25 if not flat else pi/2-.5); s=1-.45*p; kev.root.scale=(1.12+.25*p,1.12+.25*p,1.12*s) if not flat else (1.45,1.45,.40)
+def under(t,p,flat=0): kev.root.location=(-1.40 if not flat else -1.18,.05 if not flat else .32,.0); kev.z0=0; kev.root.rotation_euler=(0,0,-.35 if not flat else pi/2-.5); s=1-.45*p; kev.root.scale=(1.12+.25*p,1.12+.25*p,1.12*s) if not flat else (1.45,1.45,.40)
 def s_fail(t,T):
     b,c=cue('fail',1),cue('fail',1,.62); 
     if t<c:
-        day(); drive(t,11); streaks(t); incar(t); you.pose(sit=1,wide=1.2+.5*(t>b),brow=.5*(t>b),head=(-.05+.15*sin(t*20)*(t>b),0,.15),lean=.12*(t>b),**HOLD)
-    else: p=max(0,sin((t-c)*13))**.7; well(t,p); under(t,p); kev.pose(head=(.9,0,0),wide=.01)
-    cams(t,[(0,(-.3,-6.3,2.0),(-.3,-5.7,1.9),(-.15,0,1.25),38,0),(b,(-.45,-3.6,1.7),(-.4,-3.3,1.65),(-.35,0,1.40),40,0),(c,(-.25,-4.4,1.5),(-.3,-4.0,1.4),(-.40,.3,1.05),40,0)])
+        day(); drive(t,11); streaks(t); incar(t); you.pose(sit=1,wide=1.2+.5*(t>b),brow=.5*(t>b),head=(-.05+.15*sin(t*20)*(t>b),0,.15),lean=.12*(t>b),**HOLD); k=max(0,t-b+.10); show(kev.root,k<.42); kev.root.scale=(1.15,)*3; kev.root.location=(.92-2.6*k,-.45,.55+1.5*k-6.5*k*k); kev.z0=kev.root.location.z; kev.root.rotation_euler=(0,-3.2*k,-.35); kev.pose(wide=1.2 if k<=0 else 1.9,head=(0,.12*sin(t*9),0),flap=0 if k<=0 else 1.4)
+    else: p=max(0,sin((t-c)*13))**.7; well(t,p); under(t,p); kev.pose(head=(0,.10*sin(t*7),0),wide=1.3+.6*p,flap=.8*p)
+    cams(t,[(0,(.25,-5.4,1.8),(.25,-5.0,1.75),(.28,0,1.12),38,0),(b+.26,(-.45,-3.6,1.7),(-.4,-3.3,1.65),(-.35,0,1.40),40,0),(c,(-.75,-4.5,1.3),(-.8,-4.1,1.2),(-.88,.3,.86),40,0)])
 def s_pump(t,T):
     b,c=cue('pump',1),cue('pump',2); p=max(0,sin((t-.25)*2*pi*(2.2 if t<b else 3)))**.6 if t>.25 else 0
-    if t<c: well(t,p); under(t,p); kev.pose(head=(.9,0,0),wide=.01)
+    if t<c: well(t,p); under(t,p); kev.pose(head=(0,.10*sin(t*7),0),wide=1.3+.6*p,flap=.8*p)
     else: day(); drive(t,11); streaks(t); incar(t); you.pose(sit=1,wide=1.45,brow=.4,head=(.35,0,.1),hop=.05*p,lean=.1*p,**HOLD)
-    cams(t,[(0,(-.25,-4.3,1.4),(-.3,-3.7,1.3),(-.42,.3,.98),40,0),(c,(-.4,-4.3,1.8),(-.4,-3.9,1.75),(-.3,0,1.35),40,0)])
+    cams(t,[(0,(-.75,-4.4,1.25),(-.8,-3.8,1.15),(-.90,.3,.84),40,0),(c,(-.4,-4.3,1.8),(-.4,-3.9,1.75),(-.3,0,1.35),40,0)])
 def gstick(k): stick.rotation_euler=((.32 if k%2 else -.32),(-.30+.30*(k//2)),0); m=stick.matrix_basis@Vector((0,0,.95)); return m
 def s_gear(t,T):
     b,c=cue('gear',1),cue('gear',2); 
