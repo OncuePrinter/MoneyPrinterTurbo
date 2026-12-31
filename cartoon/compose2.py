@@ -1,5 +1,5 @@
 """High-energy edit: white-bubble captions, punch zooms, shakes, beat. Retimes drawn frames to a new voice.
-usage (see voice3.py, voice2b.py for the voice first): compose2.py EPISODE_FX.py OUT.mp4   env OUT (frames f/, timing_old.json = timing frames were drawn to, voice.json + v2_*.wav = new voice)"""
+usage: compose2.py EPISODE_FX.py OUT.mp4   env OUT (frames f/, timing_old.json = timing frames were drawn to, voice.json + v2_*.wav = new voice)"""
 import multiprocessing as mp,voicefx,json,os,subprocess,sys,importlib.util,numpy as np,soundfile as sf
 from PIL import Image,ImageDraw,ImageFont,ImageEnhance
 from scipy.signal import butter,sosfilt,resample_poly
@@ -54,6 +54,21 @@ def captions(im,t):
                 if on: d.rounded_rectangle((x-18,18,x+l+18,154),38,fill=Rd)
                 d.text((x,84),tx,font=f,fill=Wt if on else K,anchor='lm'); x+=l+sp
             put(im,b,W/2,1385,.8+.2*popk(t-c[0][1]+.03,.14)); return
+def cq(n,i,f=0): s=S[n]; z=s['s'][i]; return s['t']+z[1]+f*(z[2]-z[1])                     # video time of a spoken moment
+def note(im,t,a,b,txt,y=330,sz=58):
+    if a<=t<b: put(im,lab(txt,sz,Wt,bg=(30,40,70)),W/2,y,popk(t-a))
+def big(im,t,a,b,txt,y=360,sz=210,col=Or,rot=0,x=W/2):
+    if a<=t<b: put(im,lab(txt,sz,col,sw=max(10,sz//11),rot=rot),x,y,popk(t-a+.03))
+def bed(lo,hi,L,g=.35,base=.04):
+    w=nz(TOT+.1,lo,hi)[:n]; lv=np.full(len(w),base)
+    for a,b,q in L: lv[int(a*SR):int(b*SR)]=q
+    fxb[:len(w)]+=w*np.convolve(lv,np.ones(4800)/4800,'same')*g
+def splash(t,g=1): x=nz(.7,300,5000)*np.exp(-np.linspace(0,6,int(.7*SR))); add(fxb,x,t,g); add(fxb,sweep(300,90,.25),t,g*.7)
+def thud(t,g=1): add(fxb,sweep(150,55,.16),t,g); add(fxb,nz(.06,300,1800),t,.35*g)
+def clank(t,g=.6): add(fxb,tn(620,.5,8,(1,.7,.8,.5)),t,g*.6); add(fxb,nz(.05,2000,8000),t,g*.6)
+def slide(t,a,b,d,g=.5): add(fxb,sweep(a,b,d),t,g)
+def yay(t,g=.32): [add(fxb,tn(f,.7,5),t+i*.07,g) for i,f in enumerate((523,659,784,1047))]
+def finale(): yay(END,.45); add(fxb,boom(),END,1)
 sp=importlib.util.spec_from_file_location('fx',sys.argv[1]); fx=importlib.util.module_from_spec(sp); fx.__dict__.update({k:v for k,v in globals().items() if k[:2]!='__'}); sp.loader.exec_module(fx)
 KEYW=[a for c in chunks for w,a,b in c if len(w.strip('.,!?'))>1 and w.strip('.,!?').isupper()]      # words in CAPS get a thump and a kick
 fx.HITS+= [(a,9) for a in KEYW if all(abs(a-h[0])>.25 for h in fx.HITS)]
