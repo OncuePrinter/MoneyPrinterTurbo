@@ -72,3 +72,63 @@ class Shades:
         for x in(-.075,.075): box((x,-.135,.165),(.12,.03,.085),dark,s.o,bev=.012)
         box((0,-.14,.19),(.12,.02,.02),dark,s.o,bev=0)
 def spin(o,t,s=1): o.rotation_euler=(0,0,t*s)
+class Pal:
+    """simple toy passenger, faces -Y, 1.35 tall standing; sit=True hides legs. arms: a[0] left, a[1] right"""
+    N=0
+    def __init__(s,col,hair,skin=(.85,.60,.44),long=0):
+        Pal.N+=1; n='pal%d'%Pal.N; c=mat(n,col,.8,bump=.3,scale=20); h=mat(n+'h',hair,.9,bump=.7,scale=18); k=mat(n+'s',skin,.5,bump=.05); s.root=empty(); s.legs=empty((0,0,0),s.root); [cyl((x,0,.18),.085,.34,dwood,s.legs) for x in(-.11,.11)]; s.body=empty((0,0,.30),s.root)
+        ball((0,0,.26),(.25,.21,.33),c,s.body); s.head=empty((0,0,.60),s.body); ball((0,0,.20),(.24,.23,.25),k,s.head); ball((0,.05,.28),(.255,.23,.22),h,s.head)
+        if long: ball((0,.14,.06),(.22,.13,.26),h,s.head)
+        s.eyes=[ball((x,-.215,.19),(.030,.022,.044),dark,s.head) for x in(-.085,.085)]; s.mouth=ball((0,-.225,.075),(.045,.02,.02),mat('mth',(.45,.08,.10),.6),s.head); s.a=[]
+        for x in(-1,1): e=empty((x*.22,0,.44),s.body); ball((0,0,-.15),(.075,.075,.19),c,e); ball((0,0,-.33),.075,k,e); s.a.append(e)
+    def pose(s,la=0,ra=0,f=0,head=(0,0,0),hop=0,mouth=1,sit=0,run=0,lean=0):
+        s.a[0].rotation_euler=(-f+.0,.25+la,0); s.a[1].rotation_euler=(-f,-.25-ra,0); s.head.rotation_euler=head; s.body.rotation_euler=(lean,0,0); s.body.location.z=.30+hop-.2*sit; s.legs.scale=(1,1,1-.7*sit); s.mouth.scale=(.045,.02,.02*mouth); s.legs.rotation_euler=(.5*sin(run),0,0)
+    def at(s,x,y,z=0,r=0,k=1): s.root.location=(x,y,z); s.root.rotation_euler=(0,0,r); s.root.scale=(k,)*3; show(s.root)
+def crowd(n=6): 
+    C_=[((.90,.35,.40),(.20,.12,.08),(.86,.62,.46),1),((.30,.62,.45),(.10,.08,.08),(.46,.30,.20),0),((.55,.42,.80),(.80,.55,.20),(.94,.74,.60),1),((.95,.55,.20),(.35,.35,.38),(.72,.50,.36),0),((.30,.55,.85),(.45,.20,.10),(.90,.68,.54),0),((.92,.80,.35),(.08,.07,.07),(.36,.23,.16),1)]; return [Pal(*C_[i%6]) for i in range(n)]
+class Dog:
+    """big guard dog, faces -X, about 1.25 tall"""
+    def __init__(s):
+        m=mat('dogm',(.44,.33,.26),.95,bump=.5,scale=14); z=mat('dogz',(.90,.80,.66),.9,bump=.3); k=mat('dogk',(.16,.12,.11),.8,bump=.2); s.root=empty(); s.z0=0; s.body=empty((0,0,0),s.root)
+        ball((-.28,0,.80),(.46,.42,.44),m,s.body); ball((.32,0,.80),(.48,.33,.34),m,s.body); ball((-.44,0,.68),(.34,.32,.36),z,s.body); s.tail=empty((.76,0,.95),s.body); cyl((.12,0,.12),.06,.38,m,s.tail,rot=(0,.8,0),r2=.03)
+        s.head=empty((-.66,0,1.14),s.body); ball((-.05,0,.06),(.33,.34,.31),m,s.head); ball((-.34,0,-.05),(.21,.23,.15),z,s.head); [ball((-.34,y,-.12),(.15,.11,.13),z,s.head) for y in(-.13,.13)]; ball((-.54,0,.03),(.07,.10,.07),dark,s.head)
+        s.jaw=empty((-.18,0,-.14),s.head); ball((-.14,0,-.05),(.19,.17,.07),z,s.jaw); ball((-.14,0,.0),(.17,.14,.04),mat('mth',(.45,.08,.10),.6),s.jaw); s.tong=ball((-.26,0,.02),(.13,.08,.025),mat('tng',(.95,.45,.50),.5),s.jaw)
+        s.teeth=[cyl((-.47,y,-.17),.026,.10,white,s.head,rot=(pi,0,0),r2=.004,bev=0) for y in(-.12,-.05,.05,.12)]
+        s.ears=[]
+        for y in(-.24,.24): e=empty((.02,y,.28),s.head); ball((0,y*.15,.08),(.05,.10,.17),k,e); s.ears.append(e)
+        s.eyes=[]; s.brows=[]
+        for y in(-.14,.14): e=empty((-.31,y,.14),s.head); ball((0,0,0),(.05,.065,.075),white,e); ball((-.035,0,0),(.03,.038,.048),dark,e); s.eyes.append(e); s.brows.append(box((-.345,y,.235),(.04,.17,.05),k,s.head,bev=.012))
+        torus((-.50,0,.99),.31,.055,redm,s.body,rot=(0,-.84,0)); ball((-.70,0,.74),.06,brass,s.body)
+        s.legs=[]
+        for x in(-.36,.52):
+            for y in(-.23,.23): e=empty((x,y,.62),s.body); cyl((0,0,-.28),.13,.58,m,e,r2=.10); ball((-.06,0,-.55),(.16,.13,.08),z,e); s.legs.append(e)
+    def pose(s,run=None,mouth=.3,mad=1,head=(0,0,0),hop=0,wag=0,sit=0,tong=0,pitch=0):
+        for i,l in enumerate(s.legs): a=0 if run is None else .85*sin(run+(0 if i<2 else pi*.8)+.35*(i%2)); l.rotation_euler=(0,a-(1.25*sit if i>1 else -.35*sit),0)
+        s.body.rotation_euler=(0,(.0 if run is None else .10*sin(run+1))+.42*sit+pitch,0); s.body.location.z=-.14*sit; s.head.rotation_euler=(head[0],head[1]-.42*sit-pitch*.6,head[2]); s.jaw.rotation_euler=(0,-.75*mouth,0); s.root.location.z=s.z0+hop; s.tail.rotation_euler=(.7*sin(wag),0,0); show(s.tong,tong>0); s.tong.scale=(.13+.08*tong,.08,.025)
+        for t_ in s.teeth: t_.scale=(1,1,1 if mad>0 else .01)
+        for b,k in zip(s.brows,(-1,1)): b.rotation_euler=(k*.55*mad,0,0); b.location.z=.235-.03*max(0,mad)+.05*(mad<0)
+        for e in s.ears: e.rotation_euler=(0,.9*(mad>0),0)
+    def at(s,x,y,z=0,r=0): s.root.location=(x,y,z); s.z0=z; s.root.rotation_euler=(0,0,r); show(s.root)
+class Croc:
+    """faces -X, belly at z=0; snout tip about x=-2.0, tail to x=+2.2"""
+    def __init__(s):
+        m=mat('crc',(.33,.50,.25),.75,bump=.9,scale=9); d=mat('crcd',(.22,.36,.18),.8,bump=.6); b=mat('crcb',(.86,.84,.60),.7,bump=.2); s.root=empty(); s.body=empty((0,0,.36),s.root)
+        ball((.15,0,0),(.85,.46,.32),m,s.body); ball((.15,0,-.10),(.78,.42,.26),b,s.body); s.tail=[]; p=s.body; x=.75
+        for i in range(4): e=empty((x,0,0),p); k=1-.2*i; ball((.26,0,-.02),(.40,.27*k,.23*k),m,e); [cyl((.10+.24*j,0,.20*k),.09*k,.20*k,d,e,r2=.005,bev=0,v=6) for j in range(2)]; s.tail.append(e); p=e; x=.48
+        [cyl((-.45+.24*i,y,.29-.03*abs(i-2)),.085,.16,d,s.body,r2=.005,bev=0,v=6) for i in range(5) for y in(-.14,.14)]
+        s.head=empty((-.72,0,.06),s.body); ball((-.10,0,.03),(.38,.36,.25),m,s.head); s.up=empty((-.18,0,.02),s.head); ball((-.42,0,.05),(.58,.24,.12),m,s.up); ball((-.93,0,.11),(.13,.17,.09),m,s.up); [ball((-.98,y,.19),(.03,.025,.02),dark,s.up) for y in(-.07,.07)]
+        s.low=empty((-.18,0,-.05),s.head); ball((-.40,0,-.05),(.56,.22,.075),b,s.low); s.mth=ball((-.38,0,.0),(.50,.18,.03),mat('mth',(.45,.08,.10),.6),s.low)
+        for y in(-1,1):
+            for i in range(6): cyl((-.20-.125*i,y*(.215-.012*i),-.05),.030,.13,white,s.up,rot=(pi,0,0),r2=.003,bev=0,v=8)
+            for i in range(5): cyl((-.26-.125*i,y*(.185-.010*i),.05),.026,.11,white,s.low,r2=.003,bev=0,v=8)
+        s.eyes=[]; s.lids=[]; s.pup=[]
+        for y in(-.17,.17): e=empty((-.10,y,.24),s.head); ball((0,0,0),(.13,.12,.13),m,e); ball((-.05,y*.25,.03),(.095,.085,.10),mat('ceye',(1,.86,.25),.3,emit=.4,bump=0),e); s.pup.append(ball((-.135,y*.32,.03),(.02,.022,.07),dark,e)); s.lids.append(ball((-.05,y*.25,.03),(.108,.10,.112),d,e)); s.eyes.append(e)
+        s.legs=[]
+        for x in(-.35,.60):
+            for y in(-.42,.42): e=empty((x,y,-.05),s.body); ball((0,y*.15,-.10),(.13,.12,.17),m,e); ball((-.08,y*.30,-.27),(.17,.12,.055),m,e); s.legs.append(e)
+    def pose(s,t,mouth=0,walk=0,sway=.25,lid=0,sp=5,head=(0,0,0),hop=0):
+        s.up.rotation_euler=(0,.62*mouth,0); s.low.rotation_euler=(0,-.30*mouth,0); s.head.rotation_euler=head; s.body.location.z=.36+hop
+        for i,e in enumerate(s.tail): e.rotation_euler=(0,0,sway*sin(t*sp-i*.7))
+        for i,l in enumerate(s.legs): l.rotation_euler=(0,.55*sin(walk+pi*(i in(1,2))) if walk else 0,0)
+        for l in s.lids: show(l,lid>0); l.scale=(.108,.10,.112)
+    def at(s,x,y,z=0,r=0,k=1): s.root.location=(x,y,z); s.root.rotation_euler=(0,0,r); s.root.scale=(k,)*3; show(s.root)
