@@ -3,6 +3,7 @@
 Free 3D cartoon pipeline: Blender (`bpy`) for pictures, Kokoro for the voice, ffmpeg for the final video. No accounts or keys.
 
 - `kit.py`: reusable materials, props and the two characters (`Hero`, `Hen`). Every episode imports this.
+- `house.py`: the reusable set (house, rooms, yard, snow or rain, lights, camera). New episodes import this; episode 1 still has its own copy.
 - `episodes/epNN_*.py`: one episode's set and shots. Each shot is a function `s_name(t, T)` named after a script line.
 - `episodes/epNN_script.json`: the narration, as `[shot name, text]` pairs.
 - `voice.py`: speaks the script and writes `out/timing.json`, which sets the length of every shot.
