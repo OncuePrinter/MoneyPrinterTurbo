@@ -3,9 +3,9 @@ HITS=[(cq('step',1),14),(NO,20),(CAR+.2,20),(TI,12),(cq('lean',1),8),(cq('wiggle
 def draw(im,t):
     big(im,t,-.1,cq('step',1),'QUICKSAND.',320,170)
     if cq('sink',0)<=t<NO: big(im,t,cq('sink',0,.3),NO,'?!',380,260,rot=-8)
-    big(im,t,NO,cq('sink',2),'NO!',360,250,(240,60,52),-6); big(im,t,cq('float',1),S['car']['t'],'YOU FLOAT!',330,150)
+    big(im,t,NO,cq('sink',2),'NO!',360,250,(240,60,52),-6); big(im,t,cq('float',1),S['car']['t'],'YOU FLOAT!',235,150)
     big(im,t,CAR+.25,S['tide']['t'],'1 FOOT = 1 CAR',300,115); note(im,t,TI,S['lean']['t'],'Call for help early!',330,70)
-    big(im,t,cq('lean',1,.4),S['wiggle']['t'],'LEAN BACK',330,150); big(im,t,cq('wiggle',0,.15),cq('wiggle',1),'SLOWLY!',330,150); big(im,t,cq('roll',1),S['end']['t'],'FREE!',330,220)
+    big(im,t,cq('lean',1,.4),S['wiggle']['t'],'LEAN BACK',235,150); big(im,t,cq('wiggle',0,.15),cq('wiggle',1),'SLOWLY!',225,150); big(im,t,cq('roll',1),S['end']['t'],'FREE!',330,220)
 def sound(m):
     bed(400,2500,[(0,S['tide']['t'],.12),(S['tide']['t'],S['lean']['t'],.6),(S['lean']['t'],TOT,.12)],.35); add(fxb,boom(),0,1.4); cluck(.4,.3)
     rg=np.random.default_rng(3)

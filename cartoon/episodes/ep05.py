@@ -41,7 +41,7 @@ def base(t,v,n,cables=1,L=1):
 def floaty(t,k=1): who((-.5,-.1,.42*k+.12*sin(t*3)*k+.03),.15,(.52,-.2,.75*k+.14*sin(t*3.7+1)*k+.03),-.2); you.root.rotation_euler=(.18*k*sin(t*2.2),.20*k*sin(t*1.7),.15); kev.root.rotation_euler=(.5*k*sin(t*2.7),.7*k*sin(t*2.1),-.2)
 def floor(t,a=40,v=7): return max(1,int(a-v*t))
 def s_fall(t,T):
-    b=cue('fall',1); base(t,3 if t<b else 16,floor(t,42,4),cables=1)
+    b=cue('fall',1); base(t,3 if t<b else 16,41 if t<b else floor(t-b,41,5),cables=1)
     if t<b: who((-.5,-.1,.03),.15,(.52,-.2,.03),-.2); panic(t); you.pose(wide=1.1,head=(0,0,.35),blink=blink(t))
     else: k=smooth((t-b)/.25); floaty(t,k); panic(t,hop=0); you.pose(la=(0,2.4+.3*sin(t*14)),ra=(0,2.4-.3*sin(t*14)),wide=1.5,brow=.5)
     cams(t,[(0,(.03,-4.9,1.25),(.03,-4.4,1.15),(.02,0,.95),42,0),(b,(0,-7.8,1.7),(0,-7.2,1.6),(0,0,1.5),42,0)],roll=.03*sin(t*30)*(t>b))
@@ -55,10 +55,10 @@ def s_jump(t,T):
             for i,s_ in enumerate(stars): a=t*5+i*1.257; show(s_); s_.location=(-.35+.5*cos(a),-.1+.4*sin(a),z+1.75+.05*sin(a*2)); s_.rotation_euler=(0,a,0)
     cams(t,[(0,(-.1,-5.4,1.4),(-.1,-4.8,1.3),(.05,0,1.1),42,0),(n,(-.1,-4.4,1.2),(-.1,-4.0,1.15),(.0,0,.95),42,5),(d,(-.05,-6.4,1.6),(-.05,-6.0,1.6),(0,0,1.45),42,0)])
 def s_cable(t,T):
-    b=cue('cable',1); base(t,1.5,18); who((-.5,-.1,.03),.15,(.52,-.2,.03),-.2); you.pose(ra=(0,2.7),head=(-.45,0,0),wide=1.2,blink=blink(t)); kid(t,head=(-.6,0,.1),wide=1.4)
-    if t>=b:
+    b=cue('cable',1); s2=cue('cable',2); base(t,1.5,18); who((-.5,-.1,.03),.15,(.52,-.2,.03),-.2); you.pose(ra=(0,2.7),head=(-.45,0,0),wide=1.2,blink=blink(t)); kid(t,head=(-.6,0,.1),wide=1.4)
+    if t>=s2:
         for i in range(6):
-            if i!=2 and t>b+.15+.16*(i if i<2 else i-1): show(cab[i],0); show(curl[i])
+            if i!=2 and t>s2+.15+.16*(i if i<2 else i-1): show(cab[i],0); show(curl[i])
         block.rotation_euler=(0,.05*sin(t*9),0)
     cams(t,[(0,(.1,-6.6,1.7),(.1,-7.2,2.3),(0,0,2.0),42,0),(b,(.5,-5.6,4.1),(.4,-4.7,3.9),(0,0,3.75),42,0)])
 def s_brake(t,T):

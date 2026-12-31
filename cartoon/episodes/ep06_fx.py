@@ -1,4 +1,4 @@
-HAPPY=S['end']['t']; DROPS=[(cq('door',0),cq('door',1)),(cq('end',1),cq('end',3))]; T0=cq('sink',2); T1=S['end']['t']; SM=cq('smash',1)+.55
+HAPPY=S['end']['t']; DROPS=[(cq('door',0),cq('door',1)),(cq('end',1),cq('end',3))]; T0=cq('sink',2); T1=S['swim']['t']; SM=cq('smash',1)+.55
 HITS=[(cq('sink',1),16),(cq('door',0,.3),14),(cq('phone',0,.4),10),(cq('belt',1)+.35,12),(cq('window',1),10),(SM,26),(cq('out',1),10),(cq('out',2),10),(cq('end',3),20),(END,12)]
 def draw(im,t):
     big(im,t,-.1,cq('sink',1),'60 SECONDS.',310,165)

@@ -48,7 +48,9 @@ eggw=ball((0,0,0),(.085,.085,.11),mat('egg',(.98,.88,.76),.4)); bowls=[ball((0,0
 ALL+=[stars,*[o for o,_ in leaves],pit,*stones,*tinder,*sticks,*logs,*[e for e,_ in F],*extra,*puffs,*branch,match,heli,pan,eggw,*bowls]
 def dusk(k=1,fg=0): 
     sky((.25*k+.02,.20*k+.03,.36*k+.05),1); lights(430*k+70,210*k+65,330*k+80,g=fg,gl=(0,-.12,.75),kc=(1,.70,.48)); show(stars,k<.5); beam.data.energy=0
-def setup(l=2): [show(o) for o in(pit,*stones)]; l>0 and [show(o) for o in tinder]; l>1 and [show(o) for o in sticks]; l>2 and [show(o) for o in logs]
+def setup(l=2):
+    for o in(*tinder,*sticks,*logs): o.delta_location=(0,0,0)
+    [show(o) for o in(pit,*stones)]; l>0 and [show(o) for o in tinder]; l>1 and [show(o) for o in sticks]; l>2 and [show(o) for o in logs]
 def s_lost(t,T):
     b,c=cue('lost',1),cue('lost',2); dusk(1-.45*(t>c)*smooth((t-c)/.8)); [show(o) for o,_ in leaves]; who((-.42,-.2,0),.12+(.9*sin(t*7) if b<t<c else 0),(.45,-.35,0),-.15); panic(t); you.pose(la=(0,2.4*(t>c)),ra=(0,2.4*(t>c)),wide=1.35,brow=.45,head=(0,0,.35*(t<b)+.6*sin(t*7)*(b<t<c)))
     cams(t,[(0,(.03,-4.9,1.1),(.03,-4.3,1.0),(.02,-.2,.78),42,5),(b,(0,-9.6,2.6),(0,-8.6,2.4),(0,0,1.9),42,0),(c,(.03,-4.6,1.0),(.03,-4.0,.95),(.02,-.2,.8),42,5)])
