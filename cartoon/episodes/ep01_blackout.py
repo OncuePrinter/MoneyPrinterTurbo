@@ -249,7 +249,7 @@ def pane_set(c,e):
 SH={k[2:]:v for k,v in list(globals().items()) if k.startswith('s_')}
 # ---------- render settings
 r=S.render; r.engine='CYCLES'; cy=S.cycles; cy.device='CPU'; cy.use_denoising=True; cy.denoising_quality='FAST'; cy.denoising_prefilter='FAST'
-cy.max_bounces=4; cy.diffuse_bounces=2; cy.glossy_bounces=1; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=3
+cy.use_light_tree=False; cy.max_bounces=4; cy.diffuse_bounces=2; cy.glossy_bounces=1; cy.transmission_bounces=2; cy.transparent_max_bounces=6; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=3
 r.use_persistent_data=True; r.resolution_x=540; r.resolution_y=960; r.image_settings.file_format='PNG'
 S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast' ; S.view_settings.exposure=.35
 if __name__=='__main__':

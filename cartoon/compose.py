@@ -7,6 +7,7 @@ tim=json.load(open(O+'timing.json')); F=lambda s:ImageFont.truetype(R+'font/L.tt
 shots=[];t0=0
 for n,d,s in tim:
     N=round((d+.12)*FPS); shots.append(dict(n=n,t=t0,N=N,s=s)); t0+=N/FPS
+END=t0; t0+=1.5  # hold the last frame under the channel name
 TOT=t0; ST={s['n']:s['t'] for s in shots}
 # word timings: split each sentence by letter count
 chunks=[]
@@ -19,6 +20,7 @@ for s in shots:
             if cur and sum(len(z[0])+1 for z in cur)+len(q[0])>20: chunks.append(cur); cur=[]
             cur.append(q)
             if q[0][-1] in ',' and len(cur)>1: chunks.append(cur); cur=[]
+        if len(cur)==1 and len(cur[0][0])<5 and len(ws)>1: chunks[-1].extend(cur); cur=[]
         if cur: chunks.append(cur)
 PRICE=[(ST['ext']+2.9,100,None),(ST['door']+2.2,100,'FREE'),(ST['window']+1.7,88,'-$12'),(ST['tent']+1.98,48,'-$40'),(ST['alarm']+3.86,23,'-$25')]
 def popk(x,d=.18): return 1 if x>=d else max(.05,1+2.2*(x/d-1)**3+1.2*(x/d-1)**2)
@@ -40,7 +42,7 @@ def overlay(im,t):
         k=popk(t+.09); put(im,lab('20 BELOW.',170,Wt,sw=16),W/2,360,k); put(im,lab('NO POWER.',170,Or,sw=16),W/2,535,popk(t-.05) if t>.05 else .05); put(im,lab('-20°C  /  -4°F',64,Wt,bg=(30,40,70)),W/2,690,popk(t-.15) if t>.15 else .05)
     if t>=PRICE[0][0]:
         p=[x for x in PRICE if t>=x[0]][-1]; a=t-p[0]
-        put(im,lab(f'${p[1]}',112,Wt,bg=(24,128,84)),W/2 if t<ST['open'] else 205,(430 if t<ST['open'] else 285),popk(a,.25))
+        put(im,lab(f'${p[1]}',112,Wt,bg=(24,128,84)),W/2 if t<ST['open'] else 205,(430 if t<ST['open'] else 285),.55+.45*popk(a,.25))
         if p[2] and a<1.5: put(im,lab(p[2],120,Or,sw=13,rot=6),W/2+130,470-60*min(1,a*2),popk(a),1 if a<1.2 else max(0,(1.5-a)/.3))
     b=t-ST['bbq']
     if 1.86<=b<2.75:
@@ -57,6 +59,7 @@ def overlay(im,t):
             d=ImageDraw.Draw(im); x=W/2-tot/2; y=1330
             for (tx,a,b2),wl in zip(c,wd):
                 on=a<=t<b2; d.text((x,y-(8 if on else 0)),tx,font=f,fill=Or if on else Wt,stroke_width=11,stroke_fill=(20,18,30)); x+=wl+sp
+    if t>=END: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,1270,popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,1430,popk(t-END-.1) if t-END>.1 else .05)
     return im
 def audio():
     n=int(TOT*SR)+1; vo=np.zeros(n); fx=np.zeros(n); mu=np.zeros(n); rng=np.random.default_rng(1)
@@ -89,6 +92,7 @@ def audio():
     for i,f in enumerate((784,988,1175)): add(fx,tn(f,.8,5),ST['egg']+.2+i*.07,.16)
     add(fx,sweep(300,900,.12),ST['egg']+3.0,.5)
     for t,_,l in PRICE[1:]: add(fx,tn(1568,.5,9),t,.14); add(fx,tn(2093,.6,8),t+.07,.14)
+    for i,f in enumerate((523,659,784,1047)): add(fx,tn(f,.9,4),END+i*.09,.3)
     # original plucked tune, sneaky then warm
     bt=.30; i=0; A=[57,64,60,64,57,65,60,65,56,64,59,64,57,64,60,69]; B=[60,67,64,67,65,72,69,72,67,74,71,74,60,67,64,72]
     while i*bt<TOT:
@@ -110,4 +114,5 @@ if __name__=='__main__':
             if not os.path.exists(q): print('missing',q); continue
             b=Image.open(q).convert('RGB').resize((W,H),Image.LANCZOS); b=ImageEnhance.Color(b).enhance(1.18); b=ImageEnhance.Contrast(b).enhance(1.05)
             for h in range(2): p.stdin.write(overlay(b.copy(),s['t']+f/FPS+h/OF).tobytes())
+    for h in range(int(1.5*OF)): p.stdin.write(overlay(b.copy(),END+h/OF).tobytes())
     p.stdin.close(); p.wait(); print('done',TOT)
