@@ -53,7 +53,7 @@ def captions(im,t):
                 l=f.getlength(tx); on=a<=t<e+.03 and not(any(a2<=t for _,a2,_2 in c if a2>a))
                 if on: d.rounded_rectangle((x-18,18,x+l+18,154),38,fill=Rd)
                 d.text((x,84),tx,font=f,fill=Wt if on else K,anchor='lm'); x+=l+sp
-            put(im,b,W/2,1385,.8+.2*popk(t-c[0][1]+.03,.14)); return
+            put(im,b,W/2,1452,.8+.2*popk(t-c[0][1]+.03,.14)); return
 def cq(n,i,f=0): s=S[n]; z=s['s'][i]; return s['t']+z[1]+f*(z[2]-z[1])                     # video time of a spoken moment
 def note(im,t,a,b,txt,y=250,sz=54):
     if a<=t<b: put(im,lab(txt,sz,Wt,bg=(30,40,70)),W/2,y,popk(t-a))
@@ -126,7 +126,7 @@ def frame(k):
     if q!=last[0]: last[:]=q,ImageEnhance.Contrast(ImageEnhance.Color(Image.open(q).convert('RGB')).enhance(1.22)).enhance(1.10)
     im=camera(last[1],t); fx.draw(im,t)
     if t<END: captions(im,t)
-    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,1270,popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,1430,popk(t-END-.1) if t-END>.1 else .05)
+    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,250,popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,410,popk(t-END-.1) if t-END>.1 else .05)
     return im.tobytes()
 if __name__=='__main__':
     audio()
