@@ -1,9 +1,8 @@
 BT=cq('bite',1)+.10; NK=cq('end',2,.55)+.42; AV=cq('hosp',2); WR=cq('tie',1); HAPPY=S['hosp']['t']; DROPS=[(cq('end',2)+.2,NK)]
 HITS=[(BT,14),(WR+.1,8),(cq('end',2)+.3,10),(NK,12)]
 def draw(im,t):
-    opener(im,t,S['away']['t'])
     if cq('away',1)+.1<=t<cq('away',2): cross(im,W/2,560,.45*popk(t-cq('away',1)-.1))
-    facts(im,t,[(S['away']['t'],"Don't catch the snake. Just|remember how it looks"),(S['suck']['t'],"Sucking out venom|doesn't work"),(S['tie']['t'],'No tying, no cutting,|no ice'),(S['ring']['t'],'Take off rings and shoes|before it swells'),(S['still']['t'],'Keep still. Moving spreads|the venom faster'),(S['hosp']['t'],'Only antivenom works.|Get to a hospital'),(S['end']['t'],None),(cq('end',2,.2),'Snakes make warm scarves','NOT A FACT')])
+    facts(im,t,[(S['away']['t'],"Don't catch the snake. Just|remember how it looks"),(S['suck']['t'],"Sucking out venom|doesn't work"),(S['tie']['t'],'No tying, no cutting,|no ice'),(S['ring']['t'],'Take off rings and shoes|before it swells'),(S['still']['t'],'Keep still. Moving spreads|the venom faster'),(S['hosp']['t'],'Only antivenom works.|Get to a hospital'),(S['end']['t'],None),(cq('end',2,.2),None)])
 def his(t,d=1.0,g=.5,i=2): play('hiss',t,g,i,d)
 def sound3():
     a=S['away']['t']; s=S['suck']['t']; r=cq('ring',0,.42); l=S['still']['t']; h=S['hosp']['t']; e=cq('end',2); cuts3(); amb('wind',0,cq('hosp',1),.10,8,lo=150)
@@ -17,4 +16,3 @@ def sound3():
     cluck3(S['end']['t']+.4,.4); his(e+.28,1.6,.7); play('rattle',e+.5,.4,0,1.2); play('thud2',e+.3,.4); squawk(NK,.8); squawk(NK+.5,.6,1); steps3(NK,END,.16,.4); end3()
 ENDY=1420
 
-FACTS=1

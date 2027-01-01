@@ -4,7 +4,14 @@ import multiprocessing as mp,voicefx,score,real,json,os,subprocess,sys,importlib
 from PIL import Image,ImageDraw,ImageFont,ImageEnhance
 from scipy.signal import butter,sosfilt,resample_poly
 R=os.path.expanduser('~/work/'); O=os.environ['OUT']+'/'; OF=24; W,H=1080,1920; SR=48000; TAIL=1.3
-F=lambda n,s:ImageFont.truetype(f'{R}font/{n}.ttf',s); LIL,FRE='L','fredoka700'
+_fc={}
+def F(n,s):
+    if (n,s) not in _fc:
+        f=ImageFont.truetype(f"{R}font/{'mont' if n[:3]=='mnt' else n}.ttf",s)
+        if n[:3]=='mnt': f.set_variation_by_axes([int(n[3:])])
+        _fc[n,s]=f
+    return _fc[n,s]
+LIL,FRE='L','mnt800'      # LIL: channel title only, FRE: everything people read
 new=json.load(open(O+'voice.json')); FD=os.environ.get('FD','h')
 shots=[];g=0; f0=0
 for n,d,s in new:      # one drawn picture per video frame: every shot is a whole number of frames
@@ -46,8 +53,8 @@ def captions(im,t):
     for i,c in enumerate(chunks):
         end=chunks[i+1][0][1] if i+1<len(chunks) else END+.1
         if c[0][1]-.01<=t<min(end-.01,c[-1][2]+.3):
-            sz=96; sp=40; ws=[z[0] for z in c]; f=F(FRE,sz); tot=sum(f.getlength(x) for x in ws)+sp*(len(ws)-1); 
-            if tot>860: sz=int(96*860/tot); sp=int(sp*860/tot); f=F(FRE,sz); tot=sum(f.getlength(x) for x in ws)+sp*(len(ws)-1)
+            sz=84; sp=34; ws=[z[0] for z in c]; f=F(FRE,sz); tot=sum(f.getlength(x) for x in ws)+sp*(len(ws)-1); 
+            if tot>860: sz=int(84*860/tot); sp=int(sp*860/tot); f=F(FRE,sz); tot=sum(f.getlength(x) for x in ws)+sp*(len(ws)-1)
             b=Image.new('RGBA',(int(tot)+116,172)); d=ImageDraw.Draw(b); d.rounded_rectangle((0,0,b.width-1,171),58,fill=Wt); x=58
             for tx,a,e in c:
                 l=f.getlength(tx); on=a<=t<e+.03 and not(any(a2<=t for _,a2,_2 in c if a2>a))
@@ -56,18 +63,20 @@ def captions(im,t):
             put(im,b,W/2,1452,.8+.2*popk(t-c[0][1]+.03,.14)); return
 def cq(n,i,f=0): s=S[n]; z=s['s'][i]; return s['t']+z[1]+f*(z[2]-z[1])                     # video time of a spoken moment
 def note(im,t,a,b,txt,y=250,sz=54):
-    if a<=t<b: put(im,lab(txt,sz,Wt,bg=(30,40,70)),W/2,y,popk(t-a))
+    if a<=t<b: put(im,lab(txt,int(sz*.8),Wt,bg=(18,22,38),font='mnt700'),W/2,y,popk(t-a))
 def big(im,t,a,b,txt,y=250,sz=140,col=Or,rot=0,x=W/2):
-    if a<=t<b: put(im,lab(txt,sz,col,sw=max(10,sz//11),rot=rot),x,y,popk(t-a+.03))
-def fcard(tab,txt,col=Or,w=930):
-    """Fact label: coloured tab with the number, dark plate with the fact in plain words (one or two lines)."""
+    if a<=t<b: put(im,lab(txt,sz,col,sw=max(10,sz//11),rot=rot,font=FRE),x,y,popk(t-a+.03))
+def fcard(tab,txt,col=Or,w=0):
+    """Fact label: yellow tab with the number, dark plate with the fact in plain words (one or two lines)."""
     key=('fc',tab,txt,col)
     if key in cache: return cache[key]
-    f=F(FRE,62); g=F(FRE,54); L=txt.split('|'); tw=f.getlength(tab)+64; bw=max(g.getlength(x) for x in L)+76; w=int(max(tw+60,bw)); h=46+66*len(L)+18
-    im=Image.new('RGBA',(w+12,h+92)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((4,64,w+6,h+66),30,fill=(24,30,52),outline=Wt,width=6)
-    x0=(w+12-tw)/2; d.rounded_rectangle((x0,4,x0+tw,94),26,fill=col,outline=Wt,width=6); d.text((w/2+6,48),tab,font=f,fill=K if col==Or else Wt,anchor='mm')
-    for i,x in enumerate(L): d.text((w/2+6,136+66*i),x,font=g,fill=Wt,anchor='mm')
+    L=txt.split('|'); sz=50; f=F(FRE,44)
+    while max(F('mnt700',sz).getlength(x) for x in L)>890: sz-=1
+    g=F('mnt700',sz); tw=f.getlength(tab)+60; w=int(max(tw+70,max(g.getlength(x) for x in L)+96)); h=52+66*len(L)+22
+    im=Image.new('RGBA',(w*2,(h+60)*2)); d=ImageDraw.Draw(im); D=(18,22,38)
+    d.rounded_rectangle((0,116,2*w-1,2*(58+h)-1),52,fill=(*D,242)); d.rounded_rectangle((w-tw,0,w+tw,152),38,fill=col); im=im.resize((w,h+60),1); d=ImageDraw.Draw(im)
+    d.text((w/2,38),tab,font=f,fill=D,anchor='mm')
+    for i,x in enumerate(L): d.text((w/2,122+66*i),x,font=g,fill=Wt,anchor='mm')
     cache[key]=im; return im
 def facts(im,t,L,y=150,end=None,tabs=None):
     """L: [(time,text)] or (time,text,'NOT A FACT'); each stays until the next one. text None clears. y = top edge"""
@@ -76,10 +85,9 @@ def facts(im,t,L,y=150,end=None,tabs=None):
         a,txt=q[:2]; joke=len(q)>2; k+=0 if (joke or txt is None) else 1
         b=L[i+1][0] if i+1<len(L) else (end or END)
         if txt and a<=t<b:
-            c=fcard(q[2] if joke else (tabs[k-1] if tabs else f'FACT {k}'),txt,Rd if joke else Or); assert c.width<=1010,(txt,c.width); put(im,c,W/2,y+c.height/2,popk(t-a+.02,.2))
-def opener(im,t,b,y=150):
-    if .25<=t<b: c=fcard('REAL SURVIVAL FACTS','The chicken is the only joke',(30,140,90)); put(im,c,W/2,y+c.height/2,popk(t-.25,.2))
-def closer(im,t): put(im,lab('The facts are real. Kevin is not.',54,Wt,bg=(24,30,52)),W/2,getattr(fx,'ENDY',250)+310,popk(t-END-.3) if t-END>.3 else .01)
+            if joke: continue
+            c=fcard((tabs[k-1] if tabs else f'FACT {k}'),txt); assert c.width<=1010,(txt,c.width); put(im,c,W/2,y+c.height/2,popk(t-a+.02,.2))
+def opener(*a): pass
 def bed(lo,hi,L,g=.35,base=.04):
     w=nz(TOT+.1,lo,hi)[:n]; lv=np.full(len(w),base)
     for a,b,q in L: lv[int(a*SR):int(b*SR)]=q
@@ -147,10 +155,10 @@ def frame(k):
     if q!=last[0]: last[:]=q,ImageEnhance.Contrast(ImageEnhance.Color(Image.open(q).convert('RGB')).enhance(1.22)).enhance(1.10)
     im=camera(last[1],t); fx.draw(im,t)
     if t<END: captions(im,t)
-    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,getattr(fx,'ENDY',250),popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,getattr(fx,'ENDY',250)+160,popk(t-END-.1) if t-END>.1 else .05); (closer(im,t) if getattr(fx,'FACTS',0) else None)
+    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,getattr(fx,'ENDY',250),popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,getattr(fx,'ENDY',250)+160,popk(t-END-.1) if t-END>.1 else .05)
     return im.tobytes()
 if __name__=='__main__':
-    audio()
+    if not (os.environ.get('KEEP') and os.path.exists(O+'mix2.wav')): audio()   # KEEP=1: picture change only, sound stays as it was
     if sys.argv[2]=='audio': sys.exit()
     p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(OF),'-i','-','-i',O+'mix2.wav','-c:v','libx264','-crf','20','-preset','fast','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','256k','-movflags','+faststart','-shortest',sys.argv[2]],stdin=subprocess.PIPE)
     with mp.get_context('fork').Pool(4) as P:

@@ -1,8 +1,7 @@
 AV=.16; C1=cq('side',1); PK=cq('pocket',1); FZ=S['stuck']['t']; DG=cq('time',1); BK=cq('end',2)+.32; HAPPY=DG; DROPS=[(cq('end',1,.5),BK)]
 HITS=[(AV,12),(C1,8),(S['swim']['t'],14),(BK-.3,12),(BK,18)]
 def draw(im,t):
-    opener(im,t,cq('side',0))
-    facts(im,t,[(cq('side',0),'An avalanche can hit|130 km/h (80 mph)'),(cq('side',2),'Go sideways, to the edge|of the sliding snow'),(S['pocket']['t'],'Hand over your face makes|an air pocket'),(S['stuck']['t'],"The snow sets hard.|You can't dig yourself out"),(S['time']['t'],'Found in 10 minutes, most|people live. Wear a beacon'),(S['yell']['t'],"Yelling doesn't start|avalanches. Weight does"),(S['end']['t'],None),(cq('end',2),'Chickens are too light','NOT A FACT')])
+    facts(im,t,[(cq('side',0),'An avalanche can hit|130 km/h (80 mph)'),(cq('side',2),'Go sideways, to the edge|of the sliding snow'),(S['pocket']['t'],'Hand over your face makes|an air pocket'),(S['stuck']['t'],"The snow sets hard.|You can't dig yourself out"),(S['time']['t'],'Found in 10 minutes, most|people live. Wear a beacon'),(S['yell']['t'],"Yelling doesn't start|avalanches. Weight does"),(S['end']['t'],None),(cq('end',2),None)])
     if S['time']['t']<=t<DG: s_=int((t-S['time']['t'])*100); big(im,S['time']['t']+1,S['time']['t'],DG,'%d:%02d'%((600-s_)//60,(600-s_)%60),500,120,Wt)
 def sound3():
     sw=S['swim']['t']; p=S['pocket']['t']; T_=S['time']['t']; y=S['yell']['t']; e=S['end']['t']
@@ -14,4 +13,3 @@ def sound3():
     play('horn2',y+.05,.35,0,1.2,1.7); cluck3(cq('yell',1)+.2,.5)
     [play('fall2',cq('end',1)-.05+k*.46,.7) for k in range(3)]; cluck3(cq('end',1),.5); [play('woodcrack',cq('end',1)+.45+k*.2,.5,k,.3) for k in range(3)]; amb('rumble',cq('end',2)-.3,BK+.3,.9,3); play('boom',BK-.25,1.0,0,1.5); play('splash1',BK,.9,rate=.7); play('thud2',BK+.1,.8); squawk(BK+.9,.5); end3()
 
-FACTS=1

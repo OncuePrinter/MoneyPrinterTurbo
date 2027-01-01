@@ -1,9 +1,8 @@
 TE=cq('log',1,.42); RN=cq('run',1); BI=S['bite']['t']; NB=cq('eyes',2)+.55; SP_=S['spin']['t']; CC=cq('end',2); HAPPY=S['safe']['t']; DROPS=[(cq('end',1,.8),CC)]
 HITS=[(TE,14),(BI,14),(NB,12),(cq('safe',1)+.15,8),(CC,8)]
 def draw(im,t):
-    opener(im,t,S['run']['t'])
     if cq('run',3)<=t<BI: cross(im,W/2,560,.45*popk(t-cq('run',3)))
-    facts(im,t,[(S['run']['t'],'Run in a straight line.|Zigzag is a myth'),(S['bite']['t'],'If it bites, fight back.|Hit the eyes, then the nose'),(S['spin']['t'],'If it spins,|spin with it'),(S['go']['t'],'When it lets go, get far|from the water'),(S['safe']['t'],'Stay 5 meters (16 feet)|back from the edge'),(S['end']['t'],'Never feed them. They|learn to come to people'),(cq('end',2),'Crocodiles want to be friends','NOT A FACT')])
+    facts(im,t,[(S['run']['t'],'Run in a straight line.|Zigzag is a myth'),(S['bite']['t'],'If it bites, fight back.|Hit the eyes, then the nose'),(S['spin']['t'],'If it spins,|spin with it'),(S['go']['t'],'When it lets go, get far|from the water'),(S['safe']['t'],'Stay 5 meters (16 feet) back'),(S['end']['t'],'Never feed them. They|learn to come to people'),(cq('end',2),None)])
 def grr(t,g=.6,d=1.2,rate=.55): play('growl2',t,g,2,d*1.0,rate)
 def snapj(t,g=.7): play('bone',t,g,0,.3,.9); play('thud2',t,g*.7)
 def sound3():
@@ -19,4 +18,3 @@ def sound3():
     play('door',CC+.40,.3); grr(CC+.7,.7,1.2); squawk(CC+1.0,.55); end3()
 ENDY=1440
 
-FACTS=1

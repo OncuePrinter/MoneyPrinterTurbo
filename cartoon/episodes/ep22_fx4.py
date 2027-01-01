@@ -1,9 +1,8 @@
 FW=cq('fire',1,.45); TH=cq('water',1,.40); W2,W3=cq('why',0,.32),cq('why',0,.60); OFF=cq('heat',0,.5)+.12; CL=cq('lid',0,.62); RE=cq('wait',1,.48); DS=cq('big',1,.36)+.08; OH=cq('end',3); EGQ=cq('end',4); HAPPY=S['end']['t']; DROPS=[(OH,END)]
 HITS=[(TH,18),(W3,14),(CL,6),(RE,14),(DS,10),(EGQ,6)]
 def draw(im,t):
-    opener(im,t,S['water']['t'])
     if S['water']['t']+.12<=t<TH: cross(im,W/2,560,.45*popk(t-S['water']['t']-.12))
-    facts(im,t,[(S['water']['t'],'Water on burning oil|makes a fireball'),(S['why']['t'],'Water sinks, turns to steam|and throws the oil out'),(S['heat']['t'],'Turn off the heat and|slide a lid on'),(S['wait']['t'],'Leave the lid on until|the pan is cool'),(S['big']['t'],'Too big? Get out, shut the|door, call for help'),(S['end']['t'],None),(cq('end',5),'Kevin forgives you','NOT A FACT')])
+    facts(im,t,[(S['water']['t'],'Water on burning oil|makes a fireball'),(S['why']['t'],'Water sinks, turns to steam|and throws the oil out'),(S['heat']['t'],'Turn off the heat and|slide a lid on'),(S['wait']['t'],'Leave the lid on until|the pan is cool'),(S['big']['t'],'Too big? Get out, shut the|door, call for help'),(S['end']['t'],None),(cq('end',5),None)])
 def fire(a,b,g=.5): amb('fire',a,b,g,(a*1.7)%5); amb('rapids',a,b,g*.35,(a*3)%20,.5,60,700)
 def boomf(t,g=1): play('boom',t,g,0,1.1,1.1); play('whoosh1',t-.03,g*.9,0,.9,.7)
 def sound3():
@@ -16,4 +15,3 @@ def sound3():
     play('pant2',e,.4,0,.8,.8); play('door',cq('end',2)+.12,.3); amb('sizzle2',cq('end',2)+.2,OH,.35,1.4); cluck3(OH+.05,.6,0); cluck3(EGQ+.3,.5,2); cluck3(cq('end',5)+.35,.6,1); end3()
 ENDY=1420
 
-FACTS=1

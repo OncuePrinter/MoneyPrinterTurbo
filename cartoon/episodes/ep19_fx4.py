@@ -2,10 +2,9 @@ KK=.30; SW=cq('swat',1); CD=cq('car',0,.80); SC=cq('sting',0,.55); BB=cq('end',4
 HITS=[(KK,14),(SW,8),(CD,10),(BB,14)]
 def draw(im,t):
     w=S['water']['t']
-    opener(im,t,S['run']['t'])
     if w+.12<=t<cq('water',1): cross(im,W/2,560,.45*popk(t-w-.12))
     if S['swat']['t']+.12<=t<SW: cross(im,W/2,560,.45*popk(t-S['swat']['t']-.12))
-    facts(im,t,[(S['run']['t'],'Angry bees can chase you|400 m (a quarter mile)'),(S['water']['t'],"Don't jump in water.|They wait above you"),(S['swat']['t'],'A squashed bee gives off|a smell that calls more'),(S['cover']['t'],'Cover your head and face.|Then get indoors'),(S['sting']['t'],'Scrape stingers out fast.|They keep pumping venom'),(S['doc']['t'],'Trouble breathing or 15+|stings? Go to a hospital'),(S['end']['t'],None),(cq('end',4),'A beehive makes a good hat','NOT A FACT')])
+    facts(im,t,[(S['run']['t'],'Angry bees can chase you|400 m (a quarter mile)'),(S['water']['t'],"Don't jump in water.|They wait above you"),(S['swat']['t'],'A squashed bee gives off|a smell that calls more'),(S['cover']['t'],'Cover your head and face.|Then get indoors'),(S['sting']['t'],'Scrape stingers out fast.|They keep pumping venom'),(S['doc']['t'],'Trouble breathing or 15+|stings? Go to a hospital'),(S['end']['t'],None),(cq('end',4),None)])
 def bz(a,b,g=.4,lo=None): amb('bees',a,b,g,(a*3)%20,1.0,lo or 150,4500); amb('bee1',a,b,g*.3,(a*5)%25)
 def sound3():
     r=S['run']['t']; w=S['water']['t']; s=S['swat']['t']; c=S['cover']['t']; a=S['car']['t']; st=S['sting']['t']; d=S['doc']['t']; e=S['end']['t']
@@ -17,4 +16,3 @@ def sound3():
     play('pant2',e+.05,.4,0,.9,.8); cluck3(cq('end',2)+.9,.45); bz(cq('end',3)-.05,BB,.3); bz(BB,TOT,1.1); squawk(BB+.2,.6); steps3(BB+.1,END,.16,.4); end3()
 ENDY=1400
 
-FACTS=1

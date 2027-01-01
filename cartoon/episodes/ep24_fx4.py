@@ -2,10 +2,9 @@ HAPPY=cq('end',1); LO=S['loo']['t']; BG=S['bags']['t']; SH_=S['shoes']['t']; ST=
 GE=cq('loo',1,.30); PL=cq('loo',2)+.80; FALL=cq('stick',1)+.42; OT=cq('attic',1,.62); n_=EN-OT; C1=OT+.14*n_; C2=OT+.38*n_; GV=cq('end',1,.45); PP=cq('end',3,.45); DROPS=[(cq('end',2),PP)]
 NK=cq('shoes',1,.52)
 HITS=[(GE,18),(PL,14),(FALL,14),(C1,12),(C2,20),(PP,10)]+[(cq('bags',2)+.2+.1*i,4) for i in range(6)]
-FACTS=1; ENDY=1400
+ENDY=1400
 def draw(im,t):
-    opener(im,t,LO)
-    facts(im,t,[(LO,'Flood water can come up|your toilet. Block it first'),(BG,'No sandbags? Double garbage|bags, half full of water'),(SH_,'Must walk in it? Wear sneakers,|not rubber boots'),(ST,'Poke ahead with a stick.|Manholes can be open'),(AT,'Going up to the attic?|Take an axe'),(EN,None),(PP-.05,'Toasters open roofs','NOT A FACT')],
+    facts(im,t,[(LO,'Flood water can come up|your toilet. Block it first'),(BG,'No sandbags? Double garbage|bags, half full of water'),(SH_,'Must walk? Wear|sneakers, not boots'),(ST,'Poke ahead with a stick.|Manholes can be open'),(AT,'Going up to the attic?|Take an axe'),(EN,None)],
         tabs=('FACT 1  •  AUSTRALIA','FACT 2  •  JAPAN','FACT 3  •  JAPAN','FACT 4  •  JAPAN','FACT 5  •  NEW ORLEANS'))
     if SH_+.1<=t<cq('shoes',1): cross(im,W/2,610,.5*popk(t-SH_-.1))
 def sound3():
