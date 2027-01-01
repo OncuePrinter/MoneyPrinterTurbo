@@ -15,3 +15,4 @@ def sound3():
     [play('finger',a+.05+k*.2,.3,k,.06,1.3) for k in range(int((cq('wait',1)-a)/.2))]; play('door',cq('wait',1)+.2,.2); boomf(RE,1.0); fire(RE,b,.8); squawk(RE+.25,.6); play('door',min(RE+.75,b-.1),.5)
     fire(b,c,1.0); steps3(c,DS,.17,.5); play('door',DS,1.2); amb('birds2',c,e,.10,lo=300); fire(c,e,.15); [play('pop3',cq('big',1,.66)+k*.11,.4,0,None,1.5) for k in range(3)]; cluck3(DS+.5,.4)
     play('pant2',e,.4,0,.8,.8); play('door',cq('end',2)+.12,.3); amb('sizzle2',cq('end',2)+.2,OH,.35,1.4); cluck3(OH+.05,.6,0); cluck3(EGQ+.3,.5,2); cluck3(cq('end',5)+.35,.6,1); end3()
+ENDY=1420
