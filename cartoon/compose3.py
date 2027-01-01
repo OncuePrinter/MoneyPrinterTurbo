@@ -59,6 +59,27 @@ def note(im,t,a,b,txt,y=250,sz=54):
     if a<=t<b: put(im,lab(txt,sz,Wt,bg=(30,40,70)),W/2,y,popk(t-a))
 def big(im,t,a,b,txt,y=250,sz=140,col=Or,rot=0,x=W/2):
     if a<=t<b: put(im,lab(txt,sz,col,sw=max(10,sz//11),rot=rot),x,y,popk(t-a+.03))
+def fcard(tab,txt,col=Or,w=930):
+    """Fact label: coloured tab with the number, dark plate with the fact in plain words (one or two lines)."""
+    key=('fc',tab,txt,col)
+    if key in cache: return cache[key]
+    f=F(FRE,62); g=F(FRE,54); L=txt.split('|'); tw=f.getlength(tab)+64; bw=max(g.getlength(x) for x in L)+76; w=int(max(tw+60,bw)); h=46+66*len(L)+18
+    im=Image.new('RGBA',(w+12,h+92)); d=ImageDraw.Draw(im)
+    d.rounded_rectangle((4,64,w+6,h+66),30,fill=(24,30,52),outline=Wt,width=6)
+    x0=(w+12-tw)/2; d.rounded_rectangle((x0,4,x0+tw,94),26,fill=col,outline=Wt,width=6); d.text((w/2+6,48),tab,font=f,fill=K if col==Or else Wt,anchor='mm')
+    for i,x in enumerate(L): d.text((w/2+6,136+66*i),x,font=g,fill=Wt,anchor='mm')
+    cache[key]=im; return im
+def facts(im,t,L,y=150,end=None,tabs=None):
+    """L: [(time,text)] or (time,text,'NOT A FACT'); each stays until the next one. text None clears. y = top edge"""
+    k=0
+    for i,q in enumerate(L):
+        a,txt=q[:2]; joke=len(q)>2; k+=0 if (joke or txt is None) else 1
+        b=L[i+1][0] if i+1<len(L) else (end or END)
+        if txt and a<=t<b:
+            c=fcard(q[2] if joke else (tabs[k-1] if tabs else f'FACT {k}'),txt,Rd if joke else Or); assert c.width<=1010,(txt,c.width); put(im,c,W/2,y+c.height/2,popk(t-a+.02,.2))
+def opener(im,t,b,y=150):
+    if .25<=t<b: c=fcard('REAL SURVIVAL FACTS','The chicken is the only joke',(30,140,90)); put(im,c,W/2,y+c.height/2,popk(t-.25,.2))
+def closer(im,t): put(im,lab('The facts are real. Kevin is not.',54,Wt,bg=(24,30,52)),W/2,getattr(fx,'ENDY',250)+310,popk(t-END-.3) if t-END>.3 else .01)
 def bed(lo,hi,L,g=.35,base=.04):
     w=nz(TOT+.1,lo,hi)[:n]; lv=np.full(len(w),base)
     for a,b,q in L: lv[int(a*SR):int(b*SR)]=q
@@ -126,7 +147,7 @@ def frame(k):
     if q!=last[0]: last[:]=q,ImageEnhance.Contrast(ImageEnhance.Color(Image.open(q).convert('RGB')).enhance(1.22)).enhance(1.10)
     im=camera(last[1],t); fx.draw(im,t)
     if t<END: captions(im,t)
-    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,getattr(fx,'ENDY',250),popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,getattr(fx,'ENDY',250)+160,popk(t-END-.1) if t-END>.1 else .05)
+    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,getattr(fx,'ENDY',250),popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,getattr(fx,'ENDY',250)+160,popk(t-END-.1) if t-END>.1 else .05); (closer(im,t) if getattr(fx,'FACTS',0) else None)
     return im.tobytes()
 if __name__=='__main__':
     audio()
