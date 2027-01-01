@@ -15,3 +15,4 @@ def sound3():
     bz(a,CD,.8); play('door',CD,1.1); bz(CD+.03,st,.22,80); [play('pop3',CD+.15+k*.17,.25) for k in range(5)]; squawk(a+.3,.45)
     play('rip1',SC-.03,.35,rate=1.3); play('pop1',SC+.08,.5,2); play('rip1',SC+.75,.3,rate=1.4); [play('pop2',d+.05+k*.17,.3,0,None,1+.06*k) for k in range(6)]; steps3(cq('doc',1),e,.21,.4); cluck3(d+1.0,.4)
     play('pant2',e+.05,.4,0,.9,.8); cluck3(cq('end',2)+.9,.45); bz(cq('end',3)-.05,BB,.3); bz(BB,TOT,1.1); squawk(BB+.2,.6); steps3(BB+.1,END,.16,.4); end3()
+ENDY=1400
