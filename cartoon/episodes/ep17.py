@@ -13,7 +13,7 @@ av=[ball((0,0,0),1,snb) for _ in range(70)]; AP=[(rg.uniform(-6,6),rg.uniform(0,
 CY=[]; puff=[ball((0,0,0),1,mat('pf',(1,1,1),1,alpha=.35,emit=.05,bump=0)) for _ in range(16)]
 crk=[]; P0=[(-4.6+.62*i,.35*sin(i*2.1)) for i in range(16)]
 for a,b in zip(P0,P0[1:]): CY.append((a[1]+b[1])/2); crk.append(seg((*a,.0),(*b,.0),.045,mat('ck',(.22,.34,.52),.9,bump=0),M))
-rcar=empty(); rm=mat('rcr',(.92,.16,.14),.25,bump=0); box((0,0,.26),(2.0,.62,.24),rm,rcar,bev=.08); box((-.85,0,.18),(.55,1.0,.07),rm,rcar); box((.95,0,.62),(.22,.95,.06),rm,rcar); [box((.95,y,.45),(.18,.05,.35),dark,rcar) for y in(-.42,.42)]; ball((.1,0,.46),(.30,.20,.17),dark,rcar); ball((-.02,0,.60),(.15,.15,.15),white,rcar); [cyl((x,y,.20),.24,.22,dark,rcar,rot=(pi/2,0,0)) for x in(-.62,.66) for y in(-.48,.48)]; [cyl((x,y,.20),.10,.24,mat('yl',(1,.8,.15),.4),rcar,rot=(pi/2,0,0)) for x in(-.62,.66) for y in(-.48,.48)]; cyl((-.35,0,.385),.14,.02,white,rcar)
+rcar=make_car()
 arrw=poly([(-.16,0,-.62),(.16,0,-.62),(.16,0,-.05),(.42,0,-.05),(0,0,.42),(-.42,0,-.05),(-.16,0,-.05)],[(0,1,2,3,4,5,6)],mat('arr',(1,.62,.05),.5,emit=.12,bump=0),solid=.05)
 bits=[ball((0,0,0),.05,snb) for _ in range(40)]
 # flowing snow (swim and pocket)
@@ -31,26 +31,26 @@ glove=empty(); ball((0,0,.0),.12,mat('scarf',(0,0,0)),glove); cyl((0,0,-.36),.12
 horn=empty((.0,-.42,.12),you.head); cyl((0,-.22,0),.07,.44,redm,horn,rot=(pi/2,0,0),r2=.24,bev=0); cyl((0,-.44,0),.25,.05,white,horn,rot=(pi/2,0,0)); rng=[torus((0,0,0),1,.03,mat('rg',(1,.80,.15),.4,emit=.5,bump=0)) for _ in range(5)]
 beac=empty((0,-.33,.40),you.body); box((0,0,0),(.17,.07,.22),mat('bcn',(1,.45,.08),.4),beac,bev=.03); led=ball((0,-.05,.04),.035,mat('led',(1,.15,.1),.3,emit=8,bump=0),beac)
 ALL+=[M,flat,peaks,*av,*puff,*crk,rcar,arrw,*bits,fl,base,sec,*cks,*[p.root for p in pals],glove,*hole,horn,*rng,beac]
-def day(): sky((.42,.64,.98),.85); lights(500,190,260,kc=(1,.95,.86)); show(M); show(flat); show(peaks); [show(c,0) for c in crk]; show(beac)
+def day(): sky((.36,.60,1),.55); lights(700,170,230,kc=(1,.90,.74)); show(M); show(flat); show(peaks); [show(c,0) for c in crk]; show(beac)
 def trees(v): pass
 def front(t,y,sp=5,k=1,x0=0,wide=1):
     """avalanche front at slope distance y, rolling toward the camera"""
     for i,(o,p) in enumerate(zip(av,AP)): show(o); d=p[1]; b=.5+.5*sin(t*sp*1.3+p[2]*9); s=p[3]*k*(1+.15*sin(t*9+i)); o.location=pt(x0+p[0]*wide,y+d+.4*b,.25*s+(.55+.35*d)*b*k*(1 if d>.8 else .6)); o.scale=(s,s*.9,s*.85); o.rotation_euler=(-t*sp+p[2]*6,p[2]*5,0)
-    for i,o in enumerate(puff): u=(t*.9+i/16)%1; show(o); o.location=pt(x0+(-5+.68*i)*wide,y+1.5+2*sin(i*2),1.2*k+2.2*u*k); o.scale=((.5+1.0*u)*k,)*3
+    for i,o in enumerate(puff): u=(t*.9+i/16)%1; show(o); o.location=pt(x0+(-5+.68*i)*wide,y+1.5+2*sin(i*2),1.2*k+2.2*u*k); o.scale=((.35+.65*u)*k,)*3
 def flyb(t,x,y,z,s=1,n=40):
     for i,o in enumerate(bits[:n]): u=(t*1.8+i/n*3)%1; a=i*2.4; show(o); o.location=(x+(.3+1.1*u)*cos(a)*s,y+(.3+.8*u)*sin(a)*s,z+1.4*u*s-1.5*u*u*s); o.scale=(.03+.05*(1-u)*(1+i%2),)*3
 def s_snow(t,T):
-    b=cue('snow',1); day(); q=t-b
-    hop_=.42*abs(sin(t*8.5)); ky=5.4 if q<0 else max(-.2,5.4-9.5*q); who((-.34,-.8,0),0,pt(.80 if q>0 else .45,ky) if ky>0 else (.72,ky-.5,0),0)
+    b=.22; day(); q=t-b
+    hop_=.55*max(0,cos(t*7.1)); ky=3.4 if q<0 else max(-.2,3.4-3.6*max(0,q-.25)); who((-.34,-.8,0),0,pt(1.05-.28*smooth((3.4-ky)/3.2),ky) if ky>0 else (.77,ky-.5,0),0)
     if q<0: kev.pose(hop=hop_,flap=1.2*hop_*2,wide=1.1); you.pose(wide=1.05,la=(0,.3),ra=(0,.3),head=(0,0,.12*sin(t*4)),blink=blink(t))
     else: panic(t,hop=.10*abs(sin(t*18))); you.pose(la=(0,2.3+.3*sin(t*22)),ra=(0,2.3-.3*sin(t*22)),wide=1.75,brow=.6,head=(0,0,.35*sin(t*14)),hop=.04*abs(sin(t*20)))
-    for i,c in enumerate(crk): show(c,q>-.22+.02*i and q<.3); c.location.y=6.6+CY[i]
-    if q>-.02: front(t,8.6-4.6*max(0,q),6,1.15)
-    cams(t,[(0,(.05,-6.3,1.45),(.05,-6.0,1.5),(.05,0,1.55),40,0),(b,(.05,-5.9,1.2),(.05,-5.2,1.0),(.05,0,1.60),38,0)])
+    for i,c in enumerate(crk): show(c,q>-.22+.02*i and q<.5); c.location.y=4.4+CY[i]
+    if q>-.02: front(t,9.6-3.5*max(0,q),6,1.25)
+    cams(t,[(0,(-.9,-5.9,.95),(-.6,-5.3,.9),(.08,0,1.62),36,0)],.03+.006*sin(t*33)*(q>0))
 def s_side(t,T):
     b,c=cue('side',1),cue('side',2); day()
     if t<b: front(t,2.6-1.2*t,6,1.0); who((-.30,-1.0,0),0,(.62,-1.2,0),0); you.pose(la=(1.4*sin(t*20),.1),ra=(-1.4*sin(t*20),.1),lean=.25,hop=.12*abs(sin(t*20)),wide=1.7,brow=.6); you.legs.rotation_euler=(.6*sin(t*20),0,0); panic(t); L=[(0,(.1,-5.8,1.3),(.1,-5.5,1.25),(.1,0,1.25),40,0)]
-    elif t<c: front(t,2.2,6,1.0); show(you.root,0); show(kev.root,0); show(rcar); u=(t-b)/(c-b); rcar.location=(1.9-3.6*u,-1.2,.75+.12*sin(t*15)); rcar.location=(.08+.12*sin(t*3),-.8,.10+.10*abs(sin(t*13))); rcar.rotation_euler=(.06*sin(t*9),.08*sin(t*13),.95); rcar.scale=(.88,)*3; flyb(t,.45,-.3,.15,1.1); L=[(0,(.1,-5.9,1.6),(.1,-5.4,1.5),(.1,0,1.15),40,0)]
+    elif t<c: front(t,2.2,6,1.0); show(you.root,0); show(rcar); rcar.location=(.08+.12*sin(t*3),-.9,.05+.07*abs(sin(t*13))); rcar.rotation_euler=(.04*sin(t*9),.05*sin(t*13),1.05); rcar.scale=(.95,)*3; who(None,0,(.05,-.9,1.28+.07*abs(sin(t*13))),.3); panic(t,hop=.03); flyb(t,.45,-.3,.15,1.1); L=[(0,(.1,-5.9,1.6),(.1,-5.4,1.5),(.1,0,1.15),40,0)]
     else: q=t-c; front(t,3.2-1.1*q,6,1.0,-2.0); X=-.9+1.5*q; who((X,-.8,0),pi/2-.35,(X-.72,-1.15,0),pi/2-.3); you.pose(la=(1.4*sin(t*20),.1),ra=(-1.4*sin(t*20),.1),lean=.28,hop=.12*abs(sin(t*20)),wide=1.45,brow=.4); you.legs.rotation_euler=(.6*sin(t*20),0,0); panic(t); show(arrw); arrw.location=(X+.55+.1*sin(t*10),-.9,1.95); arrw.rotation_euler=(0,pi/2,0); arrw.scale=(.95*pop(q),)*3; L=[(0,(X*.8+.1,-6.0,1.5),(X*.8+.1,-5.8,1.45),(X*.8+.1,0,1.2),40,0)]
     cams(t-(0 if t<b else b if t<c else c),L)
 def flow(t,sp,z=0,jump=1):
@@ -108,7 +108,7 @@ def s_end(t,T):
         if t>c+.1: front(t,7.5-9*(t-c-.1),6,1.0)
         L=[(0,(.05,-6.0,1.5),(.05,-5.6,1.5),(.02,0,1.45),40,0)]
     else:
-        flow(0,0,0,.25); [show(o,o.location.y>.15) for o in FB]; show(M); show(flat,0); show(base); k=smooth((q-.25)/.3); show(you.root); who((-.30,-.3,-1.02+.10*pop(q-.45,.3)),0); you.pose(wide=1.0,brow=-.45,blink=.95<q<1.06,head=(0,0,.45*smooth((q-.6)/.25))); who(None,0,(.45,-.35,.62-.02),0); kev.root.rotation_euler=(pi,0,.3); kev.pose(wide=1); kev.legs=None; kev.root.location.z=.33+.02*sin(t*20); L=[(0,(.05,-4.3,1.3),(.05,-3.8,1.15),(.05,0,.38),42,0)]
+        flow(0,0,0,.25); [show(o,o.location.y>.15) for o in FB]; show(M); show(flat,0); show(base); k=smooth((q-.25)/.3); show(you.root); show(horn,0); show(beac,0); who((-.30,-.3,-1.02+.10*pop(q-.45,.3)),0); you.pose(wide=1.0,brow=-.45,blink=.95<q<1.06,head=(0,0,.45*smooth((q-.6)/.25))); who(None,0,(.45,-.35,.62-.02),0); kev.root.rotation_euler=(pi,0,.3); kev.pose(wide=1,run=t*16,step=.9); kev.root.location.z=.33+.02*sin(t*20); L=[(0,(.05,-4.3,1.3),(.05,-3.8,1.15),(.05,0,.38),42,0)]
         for i,o in enumerate(puff[:10]): u=q*.8+.1*i*.3; show(o,q<.7); o.location=(-1.2+.27*i,-.5,.3+1.1*u); o.scale=(.45*(1-u)+.02,)*3
         flyb(q,0,-.4,.3,1.0,30) if q<.5 else None
     cams(t if q<0 else q,L)

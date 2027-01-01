@@ -28,7 +28,7 @@ for i in range(4): e=empty(); m=mat('nte',(1,.85,.15),.4,emit=.5,bump=0); ball((
 arrw=poly([(-.16,0,-.62),(.16,0,-.62),(.16,0,-.05),(.42,0,-.05),(0,0,.42),(-.42,0,-.05),(-.16,0,-.05)],[(0,1,2,3,4,5,6)],mat('arr',(1,.62,.05),.5,emit=.15,bump=0),solid=.05)
 bitsc=[box((0,0,0),(.22,.12,.16),(MATS['carm'],dark,steel)[i%3],bev=.02) for i in range(12)]; phone=empty(); box((0,0,0),(.17,.03,.30),dark,phone); box((0,-.018,0),(.14,.01,.26),mat('scr',(.3,.8,.45),.4,emit=1.3,bump=0),phone,bev=0)
 ALL+=[G,g1,g2,*snap,car,cap,TR,*spark,*smk,*notes,arrw,*bitsc,phone]
-def day(): sky((.58,.74,.98),.8); lights(500,190,230,kc=(1,.92,.76)); show(G)
+def day(): sky((.46,.68,1),.58); lights(760,170,300,kc=(1,.88,.68)); show(G)
 def flash(t): 
     for k,L in enumerate((LA,LB)): 
         for i,s in enumerate((-1,1)): D.materials['rl%d'%s].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=9 if (int(t*3.4)%2==i) else .3
@@ -40,29 +40,27 @@ def train(x): show(TR); show(drv,0); TR.location=(x,0,.12)
 def runp(t,sp=20): you.pose(la=(1.4*sin(t*sp),.1),ra=(-1.4*sin(t*sp),.1),lean=.28,hop=.13*abs(sin(t*sp)),wide=1.55,brow=.5); you.legs.rotation_euler=(.65*sin(t*sp),0,0)
 def seat(t): you.root.scale=(.62,)*3; you.root.location=(-.30,-.02,.42); you.z0=.42; you.root.rotation_euler=(0,0,0); kev.root.scale=(.80,)*3; who(None,0,(.27,-.05,.60),0); show(cap)
 def s_stall(t,T):
-    b=cue('stall',1); day(); flash(t); gates(smooth((t-b)/.5)); q=t-.35; carat(0,0 if q>0 else 2.2*(-q/.35)**1.0,pi/2,.05+.03*abs(sin(t*40))*(q<.2)); seat(t); 
-    dy=car.location.y; you.root.location.y+=dy; kev.root.location.y+=dy
-    if t<b: you.pose(sit=1,la=(1.1,-.2),ra=(1.1,.2),wide=1.1+.3*(q>0),head=(.1*max(0,sin(q*9))*(q>0),0,0)); kid(t,hop=0)
-    else: you.pose(sit=1,la=(1.1+.2*sin(t*20),-.2),ra=(1.1-.2*sin(t*20),.2),wide=1.7,brow=.6,head=(0,0,.7*sin(t*5))); panic(t,hop=0)
-    if q>0: smoke(t,0,-1.15,.72,.8)
-    if t>b: train(26-3.0*(t-b))
-    cams(t,[(0,(.05,-6.6,2.1),(.05,-6.2,2.0),(.05,0,.85),42,0),(b,(-1.3,-6.4,2.1),(-1.6,-6.0,2.0),(.35,0,.95),40,0)])
+    b=cue('stall',1,.55); day(); flash(t); gates(1); carat(0,0,pi/2,.05+.02*abs(sin(t*30))*(t<.3)); seat(t); smoke(t+1,0,-1.15,.72,.8)
+    who(None,0,(.0,.10,1.33),-1.25); kev.root.scale=(1.1,)*3; panic(t,hop=.07*abs(sin(t*12)),head=(0,0,.5*sin(t*5)))
+    you.pose(sit=1,la=(1.1+.2*sin(t*17),-.2),ra=(1.1-.2*sin(t*17),.2),wide=1.7,brow=.6,head=(0,0,-.95+.35*sin(t*4)))
+    x=19*(1-t/T)**1.25+2.7; train(x); TR.location.z=.12+.02*abs(sin(t*33))
+    cams(t,[(0,(-6.3,-.95,1.05),(-5.9,-.85,1.0),(0,-.10,1.22),42,0),(b,(-4.7,.55,1.35),(-4.3,.50,1.35),(0,.0,1.38),42,0)],.02+.008*sin(t*31)*(t>b))
 def s_out(t,T):
     b,c=cue('out',1),cue('out',2,.42); day(); flash(t); gates(1); carat(0,0); smoke(t,0,-1.15,.72,.7); train(22-2.4*t); show(cap)
     if t<c: u=min(1,t/.7); y=-1.55*u; who((-.62-.05*u,-1.0-.5*u,.0),.15); you.z0=.5*max(0,sin(u*pi)); runp(t); u2=min(1,max(0,t-.12)/.7); who(None,0,(.70,-.9-.75*u2,.45*max(0,sin(u2*pi))),-.1); panic(t,hop=.04)
     else: k=sin(t*22); who((-.05,-1.95,0),pi); you.pose(la=(1.5,-.05),ra=(1.5,.05),lean=.45+.05*k,wide=1.2,blink=True,brow=-.5,head=(-.2,0,0)); you.legs.rotation_euler=(.5*sin(t*12),0,0); who(None,0,(.85,-1.9,0),.6); kid(t)
-    cams(t,[(0,(.05,-7.0,2.0),(.05,-6.6,1.9),(.05,0,.90),42,0),(c,(.9,-6.6,2.0),(.9,-6.2,1.9),(.15,-.5,.90),42,0)])
+    cams(t,[(0,(-.5,-6.3,1.3),(-.4,-5.9,1.25),(.05,-.4,.95),42,0),(c,(1.9,-5.9,1.5),(1.9,-5.5,1.4),(.20,-.9,.95),42,0)])
 def s_stop(t,T):
     b,c=cue('stop',1),cue('stop',1,.5); day(); flash(t); show(you.root,0); show(kev.root,0); G.location=(-9+7.5*t-.9*t*t,0,0); [setattr(p,'location',(p.location.x,p.location.y,-20)) for p in(pA,pB)]
     train(-1.35+.05*sin(t*31)); TR.location.z=.12+.025*abs(sin(t*37)); eng.rotation_euler=(0,.012*sin(t*23),0)
     if t>b-.05:
         for i,o in enumerate(spark): u=(t*2.6+i/34)%1; w=(.2,.95,3.6,4.35)[i%4]; show(o); o.location=(-1.35+w+.25+1.5*u,-.85-.15*(i%3),.12+.9*u*(.3+.2*(i%4))-.8*u*u); o.scale=(.045*(1-u)+.008,)*3
         smoke(t*1.4,.2,-1.0,.15,.9)
-    cams(t,[(0,(-3.4,-5.4,1.5),(-3.1,-5.0,1.4),(-1.0,0,1.35),40,0),(b,(-1.2,-6.6,1.3),(-.4,-6.2,1.2),(-.35,0,1.15),38,0)],.012*sin(t*39))
+    cams(t,[(0,(-3.4,-5.4,1.5),(-3.1,-5.0,1.4),(-1.0,0,1.35),40,0),(b,(-3.9,-4.3,.75),(-3.5,-4.2,.75),(-.75,0,1.05),32,0)],.012*sin(t*39))
 def s_toward(t,T):
-    b=cue('toward',0,.42); day(); flash(t); gates(1); g1.location.z=.95; carat(0,0); smoke(t,0,-1.15,.72,.7,6); train(7.6-1.5*t); show(cap); u=max(0,t-.15)/(T-.15); X=.2+2.5*u; Y=-1.35-1.35*u; r_=pi/2-.45; who((X,Y,0),r_); runp(t); who(None,0,(X-.62,Y-.1,0),r_); panic(t,hop=.12*abs(sin(t*18)))
+    b=cue('toward',0,.42); day(); flash(t); gates(1); g1.location.z=.95; carat(0,0); smoke(t,0,-1.15,.72,.7,6); train(7.6-1.5*t); show(cap); u=max(0,t-.15)/(T-.15); X=.2+2.5*u; Y=-1.75-1.55*u; r_=pi/2-.45; who((X,Y,0),r_); runp(t); who(None,0,(X-.62,Y-.1,0),r_); panic(t,hop=.12*abs(sin(t*18)))
     show(arrw,t>b-.2); arrw.location=(X+.75,Y-.35,1.35+.05*sin(t*9)); arrw.rotation_euler=(0,pi/2+.35,-.35); arrw.scale=(1.1*pop(t-b+.2),)*3
-    cams(t,[(0,(1.2,-9.6,4.6),(1.7,-9.6,4.6),(1.5+.5*u,-.8,.75),40,0)])
+    cams(t,[(0,(-1.3,-7.6,2.5),(-.9,-7.5,2.4),(1.9+.7*u,-1.0,.95),40,0)])
 def s_why(t,T):
     b=cue('why',1); hit=cue('why',1,.62); day(); flash(t); gates(1); q=t-hit; show(cap)
     who((2.75,-2.75,0),1.9 if t>b else .1,(2.05,-2.95,0),1.7 if t>b else .1)
@@ -90,7 +88,7 @@ def s_gate(t,T):
         for i,o in enumerate(snap): a=i*1.25; show(o); o.location=(-1.0+.42*i+(.9*(i-2))*q,-2.1-3.2*q*(.6+.2*i%2),.95+3.0*q-4.2*q*q+.2*i*q); o.rotation_euler=(q*8+i,q*(6+i),q*4)
         smoke(q*1.5+.1,-.2,-1.6,.1,1.1,8)
     train(12-3.0*t)
-    cams(t,[(0,(.25,-8.6,2.3),(.25,-8.2,2.2),(.05,-1,.85),42,0),(b,(.25,-8.8,2.3),(.25,-9.6,2.5),(.05,-1.5,.85),42,0)])
+    cams(t,[(0,(-.7,-6.8,1.5),(-.6,-6.5,1.45),(.0,-1,.95),42,0),(b,(-.9,-8.2,1.1),(-.9,-9.0,1.2),(.05,-1.5,.95),42,0)])
 def s_end(t,T):
     b,c,d=cue('end',1),cue('end',2),cue('end',3); day(); flash(t); gates(1); show(kev.root,0); stopx=1.95; x=stopx+2.6*(1-smooth(min(1,t/(b*1.0))))**1.5; train(x); carat(-.35,0); 
     if t<b:

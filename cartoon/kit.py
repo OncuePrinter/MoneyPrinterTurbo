@@ -93,8 +93,9 @@ class Hen:
     def __init__(s,loc,rz=0,size=1):
         w=mat('hen',(.96,.92,.84),.9,bump=.6,scale=16); red=mat('comb',(.86,.12,.12),.5); org=mat('beak',(.98,.58,.10),.4); blk=mat('eye',(0,0,0))
         s.root=empty(loc); s.root.rotation_euler.z=rz; s.root.scale=(size,)*3; s.z0=loc[2]
+        s.legs=[]
         for x in(-.08,.08):
-            cyl((x,0,.09),.018,.18,org,s.root,bev=0); ball((x,-.04,.015),(.05,.08,.018),org,s.root)
+            e=empty((x,0,.20),s.root); cyl((0,0,-.11),.018,.19,org,e,bev=0); ball((0,-.04,-.185),(.05,.08,.018),org,e); s.legs.append(e)
         s.body=empty((0,0,.18),s.root)
         ball((0,.02,.17),(.23,.28,.21),w,s.body); 
         for i,x in enumerate((-.06,0,.06)): ball((x,.27,.30),(.05,.09,.15),w,s.body,rot=(-.5,x*3,0))
@@ -105,7 +106,8 @@ class Hen:
         s.wings=[]
         for sx in(-1,1):
             e=empty((sx*.2,-.02,.26),s.body); ball((sx*.02,.06,-.10),(.05,.17,.13),w,e); s.wings.append(e)
-    def pose(s,head=(0,0,0),flap=0,hop=0,peck=0,wide=1):
+    def pose(s,head=(0,0,0),flap=0,hop=0,peck=0,wide=1,run=None,step=.8):
+        for l,k in zip(s.legs,(1,-1)): l.rotation_euler.x=0 if run is None else step*math.sin(run)*k
         s.root.location.z=s.z0+hop; s.head.rotation_euler=(head[0]+peck,head[1],head[2]); s.body.rotation_euler.x=peck*.35
         s.wings[0].rotation_euler.y=flap; s.wings[1].rotation_euler.y=-flap
         for e in s.eyes: e.scale=(.025*wide,.022,.032*wide)

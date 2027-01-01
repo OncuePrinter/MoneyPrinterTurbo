@@ -2,7 +2,7 @@
 import sys,os,json,math,random
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
 from kit import *
-random.seed(4); S=C.scene; pi=math.pi; sin=math.sin; cos=math.cos; FPS=12
+random.seed(4); S=C.scene; pi=math.pi; sin=math.sin; cos=math.cos; FPS=int(os.environ.get('FPS','12')); HQ=os.environ.get('HQ')=='1'; SEG=None
 def smooth(x): x=max(0,min(1,x)); return x*x*(3-2*x)
 def ramp(t,a,b): return smooth((t-a)/(b-a))
 def pop(t,d=.35):
@@ -23,20 +23,29 @@ def light(kind,loc,e,col,size=.3,look=None):
     return o
 key=light('AREA',(-4,-6,8),300,(1,.95,.85),5,(0,0,1)); fill=light('AREA',(3,-7,3.5),120,(.8,.87,1),4,(0,0,1)); rim=light('AREA',(2,6,6),200,(.7,.85,1),3,(0,0,1)); glow=light('POINT',(0,0,1),0,(1,.6,.25),.2)
 for o_ in(key,fill,rim): o_.visible_glossy=False
-def lights(k=300,f=120,r=200,g=0,gl=(0,0,1),kc=(1,.95,.85)): key.data.energy=k; fill.data.energy=f; rim.data.energy=r; glow.data.energy=g; glow.location=gl; key.data.color=kc
+def lights(k=300,f=120,r=200,g=0,gl=(0,0,1),kc=(1,.95,.85)):
+    if HQ: k*=1.08; f*=.62; r*=1.7
+    key.data.energy=k; fill.data.energy=f; rim.data.energy=r; glow.data.energy=g; glow.location=gl; key.data.color=kc
 cam=D.objects.new('cam',D.cameras.new('cam')); S.collection.objects.link(cam); S.camera=cam; cam.data.sensor_fit='VERTICAL'; cam.data.sensor_height=36
 def camera(pos,look,lens=42,f=0,roll=0):
     p=Vector(pos); cam.location=p; q=(Vector(look)-p).to_track_quat('-Z','Y'); cam.rotation_euler=q.to_euler(); cam.rotation_euler.rotate_axis('Z',roll); cam.data.lens=lens
     cam.data.dof.use_dof=f>0; cam.data.dof.aperture_fstop=f or 8; cam.data.dof.focus_distance=(Vector(look)-p).length
 def cams(t,L,roll=0):
-    k=max(i for i,x in enumerate(L) if t>=x[0]-1e-6); x=L[k]; camera(mix(x[1],x[2],min(1,(t-x[0])/2.5)),x[3],x[4] if len(x)>4 else 42,x[5] if len(x)>5 else 0,roll)
+    global SEG
+    k=max(i for i,x in enumerate(L) if t>=x[0]-1e-6); x=L[k]; SEG=(k,len(L),x[1]); u=min(1,(t-x[0])/2.5); p=x[1:3]
+    if HQ: u=1-(1-u)**1.6; sw=(.012*sin(1.7*t+k),0,.010*sin(2.3*t+k)); p=[tuple(a+b for a,b in zip(q,sw)) for q in p]
+    camera(mix(p[0],p[1],u),x[3],x[4] if len(x)>4 else 42,x[5] if len(x)>5 else (1.0 if HQ else 0),roll)
 you=Hero((0,0,0)); kev=Hen((.8,0,0)); 
 def who(h=None,hr=0,k=None,kr=0):
     if h: you.root.location=h; you.z0=h[2]; you.root.rotation_euler=(0,0,hr)
     if k: kev.root.location=k; kev.z0=k[2]; kev.root.rotation_euler=(0,0,kr)
 blink=lambda t:(t%2.6)<.09
-def kid(t,**k): kev.pose(**{**dict(head=(0,0,.35*(1 if int(t*1.7)%2 else -1)),flap=0),**k})
-def panic(t,**k): kid(t,**{**dict(flap=1.3*abs(sin(t*26)),hop=.14*abs(sin(t*13)),wide=1.75,head=(0,0,.25*sin(t*17))),**k})
+def kid(t,**k):
+    if k.get('hop') and 'run' not in k: k.update(run=t*15,step=k.get('step',.6))
+    kev.pose(**{**dict(head=(0,0,.35*(1 if int(t*1.7)%2 else -1)),flap=0),**k})
+def panic(t,**k):
+    if 'run' not in k: k.update(run=t*21,step=.35 if 'hop' in k else .95)
+    kid(t,**{**dict(flap=1.3*abs(sin(t*26)),hop=.14*abs(sin(t*13)),wide=1.75,head=(0,0,.25*sin(t*17))),**k})
 # ---- shared looks and props
 wood=mat('wood',(.50,.31,.18),.6,bump=.3); dwood=mat('dwood',(.32,.19,.12),.6); trim=mat('trim',(.96,.93,.86),.6); steel=mat('steel',(.75,.78,.8),.25,metal=.7,bump=0); dark=mat('eye',(0,0,0)); brass=mat('brass',(.85,.65,.25),.3,metal=.8); white=mat('white',(.97,.97,.98),.4); redm=mat('red',(.88,.14,.12),.4)
 def water(name,col,x0=-14,x1=14,y0=-14,y1=16,alpha=.9): return box(((x0+x1)/2,(y0+y1)/2,-1),(x1-x0,y1-y0,2),mat(name,col,.08,bump=.45,scale=1.6,alpha=alpha),bev=0)     # top at z=0 when location.z=-1
@@ -66,6 +75,18 @@ def reset():
     you.root.scale=kev.root.scale=(1,1,1); you.legs.rotation_euler=(0,0,0); you.root.rotation_mode='XYZ'
 def run(g):
     OUT=os.environ['OUT']; tim=[(n,d) for n,d,_ in json.load(open(OUT+'/timing.json'))]; shots={k[2:]:v for k,v in g.items() if k.startswith('s_')}; mode=sys.argv[1]; names=sys.argv[2:]
+    if HQ:
+        from polish import Polish
+        me=sys.modules[__name__]; P=Polish({**g,'you':you,'kev':kev},FPS,me); W_=int(os.environ.get('RW','810')); r.resolution_x=W_; r.resolution_y=W_*16//9; cy.samples=int(os.environ.get('SPP','6')); a,b=map(int,os.environ.get('SHARD','0/1').split('/')); D_=os.environ.get('FD','h')
+        for n,d in tim:
+            N0=round(d*FPS)+1; N=N0+(round(1.3*FPS)+1 if n==tim[-1][0] and os.environ.get('TAILF','1')=='1' else 0); os.makedirs(f'{OUT}/{D_}/{n}',exist_ok=True); todo=[f for f in range(N) if (f//6)%b==a and not os.path.exists(f'{OUT}/{D_}/{n}/{f:04d}.png')]
+            if names and n not in names: continue
+            if mode=='hqstill': todo=[int(float(x)*(N-1)) for x in os.environ['FR'].split(',')]
+            if not todo: continue
+            P.prep(lambda t,T,_s=shots[n],_T=N0/FPS:_s(t,_T),N,reset)
+            for f in todo: reset(); shots[n](f/FPS,N0/FPS); P.apply(f); r.filepath=f'{OUT}/{D_}/{n}/{f:04d}.png'; bpy.ops.render.render(write_still=True)
+            print('SHOT',n,flush=True)
+        return
     if mode=='still':
         cy.samples=8; r.resolution_percentage=int(os.environ.get('PCT','40'))
         for spec in names:
