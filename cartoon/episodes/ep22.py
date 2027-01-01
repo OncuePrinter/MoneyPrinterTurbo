@@ -37,14 +37,14 @@ phone=empty(); box((0,0,0),(.13,.03,.24),dark,phone,bev=.02); box((0,-.018,0),(.
 stool=empty(); cyl((0,0,.50),.24,.06,wood,stool); [seg((.08*cos(a),.08*sin(a),.48),(.20*cos(a),.20*sin(a),0),.025,dwood,stool) for a in(.8,2.4,3.9,5.5)]
 ALL+=[K,pan,*FL,*smk,lid,jug,*drops,crt,fried,fb,CP,*WB,*ST,*OD,back,hob,KN,armk,clk,YD,phone,stool]
 PZ=.91; PC=(SX,1.10,PZ); FT=(SX,1.10,PZ+.12); CR=(SX+.88,1.08,.87)
-def kit(glow=0): sky((.95,.88,.76),.55); lights(470+60*glow,200,100+90*glow,kc=(1,.93-.12*glow,.82-.25*glow)); show(K); show(pan); pan.location=PC; show(crt); crt.location=CR; [setattr(k.rotation_euler,'y',0) for k in knobs]
+def kit(glow=0): sky((.95,.86,.72),.38); lights(600+80*glow,150,160+120*glow,kc=(1,.93-.12*glow,.82-.25*glow)); show(K); show(pan); pan.location=PC; show(crt); crt.location=CR; [setattr(k.rotation_euler,'y',0) for k in knobs]
 HP=(-.52,.18,0)
 def s_fire(t,T):
-    b=cue('fire',1); f=cue('fire',1,.62); g=.35+.65*smooth((t-f)/.2)*(t>f); kit(g); flames(t,FT,.30,.55+.75*(g>.36)*g,.55+.45*g,s0=.15+.05*g); smoke(t,(SX,1.15,1.35+.5*(g>.36)*g),.18,1.2,.5+.5*g,.14)
+    b=cue('fire',1); f=cue('fire',1,.45); g=.80+.20*smooth((t-f)/.2)*(t>f); kit(g); flames(t,FT,.30,.55+.75*(g>.36)*g,.55+.45*g,s0=.15+.05*g); smoke(t,(SX,1.15,1.35+.5*(g>.36)*g),.18,1.2,.5+.5*g,.14)
     who(HP,.05 if t<b else .9); who(None,0,(.98,-.05,0),-.25)
-    if t<b: you.pose(la=(.4,.4),ra=(.4,.4),blink=blink(t),head=(0,0,-.05)); kid(t)
+    if t<b*.5: you.pose(la=(.4,.9),ra=(.4,.9),wide=1.6,head=(0,0,-.05)); panic(t)
     else: you.pose(la=(0,2.4+.3*sin(t*24)),ra=(0,2.4-.3*sin(t*24)),wide=1.8,brow=.6,hop=.12*abs(sin(t*10)),head=(-.1,0,-.6)); panic(t)
-    cams(t,[(0,(.10,-5.4,1.75),(.10,-5.0,1.65),(.10,.4,.98),42,0),(f,(.18,-4.3,1.7),(.16,-3.9,1.65),(.14,.6,1.12),42,0)])
+    cams(t,[(0,(.75,-5.0,1.15),(.60,-4.6,1.15),(.12,.4,1.06),40,0),(f,(-.25,-4.4,1.8),(-.15,-3.9,1.7),(.14,.5,1.14),42,0)],.015)
 def s_water(t,T):
     b=cue('water',1); th=cue('water',1,.40); kit(1); who((-.62,.05,0),pi/2+.35); who(None,0,(1.0,-.05,0),-.25); 
     if t<th:
@@ -87,7 +87,7 @@ def s_big(t,T):
     b=cue('big',1); d=cue('big',1,.36); c=cue('big',1,.66)
     if t<b: kit(1); flames(t,(SX,1.15,.9),.95,1.9,1,s0=.34); smoke(t,(SX,1.0,2.2),.8,.9,1,.30); who((-.55,-.25,0),.2); you.pose(la=(0,2.4+.3*sin(t*24)),ra=(0,2.4-.3*sin(t*24)),wide=1.9,brow=.7,head=(-.1,0,-.5)); who(None,0,(.80,-.3,0),-.25); panic(t); L=[(0,(.05,-5.2,1.75),(.05,-4.9,1.7),(.05,.4,1.12),42,0)]
     else:
-        sky((.55,.80,1),.8); lights(520,190,220,kc=(1,.93,.80)); show(YD); q=t-b; r=min(1,q/(d-b)); y=1.35-1.75*r; shut=smooth((t-d)/.14); dr.rotation_euler=(0,0,-1.9*(1-shut)); smoke(t,(0,1.6,3.1),1.2,1.6,1,.26)
+        sky((.45,.70,1),.57); lights(760,170,300,kc=(1,.90,.70)); show(YD); q=t-b; r=min(1,q/(d-b)); y=1.35-1.75*r; shut=smooth((t-d)/.14); dr.rotation_euler=(0,0,-1.9*(1-shut)); smoke(t,(0,1.6,3.1),1.2,1.6,1,.26)
         if shut<1: flames(t,(0,1.9,.1),.4,1.3,1,n=24,s0=.22)
         you.root.location=(-.36,y,0); you.root.rotation_euler=(0,0,0); who(None,0,(.42,y-.15,0),0)
         if t<d: you.pose(la=(1.2*sin(t*18),.4),ra=(-1.2*sin(t*18),.4),hop=.12*abs(sin(t*18)),wide=1.7,brow=.6); you.legs.rotation_euler=(.6*sin(t*18),0,0); kid(t,wide=1.7,hop=.10*abs(sin(t*18)),flap=.8*abs(sin(t*20)))

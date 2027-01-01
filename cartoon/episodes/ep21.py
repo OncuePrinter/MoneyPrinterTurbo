@@ -46,20 +46,20 @@ VL=empty(); cyl((0,0,.42),.30,.80,mat('gls2',(.80,.94,1),.05,alpha=.35,bump=0),V
 back=box((0,2.2,1.4),(12,.1,9),mat('bckb',(.12,.30,.36),.9,bump=0),bev=0)
 hrm=empty(); box((0,1.6,2),(12,.15,4.6),mat('hw',(.80,.92,.90),.7,bump=.05),hrm,bev=0); box((0,-1,-.05),(12,6,.1),mat('hf',(.84,.86,.88),.3,bump=.03),hrm,bev=0); box((0,1.5,.9),(12,.06,.14),mat('hstr',(.25,.62,.62),.5),hrm,bev=0); bed=empty((-.62,.25,0),hrm); box((0,0,.42),(1.05,1.5,.20),white,bed,bev=.07); box((0,.70,.85),(1.05,.10,.95),mat('hstr',(0,0,0)),bed,bev=.05); [cyl((x,y,.18),.035,.36,steel,bed) for x in(-.45,.45) for y in(-.6,.6)]; blk=box((0,-.30,.60),(1.10,.98,.20),mat('blkt',(.45,.70,.90),.9,bump=.4,scale=16),bed,bev=.08); [box((1.0,1.5,2.35),s,redm,hrm,bev=.01) for s in((.5,.05,.16),(.16,.06,.5))]
 ALL+=[G,sn,SC,bites,LG,rope,knife,ice,HD,ring,*ven,*[p.root for p in pals],STR,clinic,VL,*rays,back,hrm]
-def day(): sky((.56,.78,1),.8); lights(530,180,230,kc=(1,.92,.76)); show(G); green(0); show(bites)
+def day(): sky((.46,.70,1),.57); lights(790,170,300,kc=(1,.88,.62)); show(G); green(0); show(bites)
 def lsnake(x0,y0,rear,t,am=.10,L=1.5,dirx=1,sp=4,yd=.0):
     def f(u):
         if u<.28: k=1-u/.28; return (x0-dirx*(.05+.16*k*rear),y0,.06+.60*rear*k**.8)
         v=(u-.28)/.72; return (x0+dirx*L*v,y0+yd*v+am*sin(v*11-t*sp)*min(1,v*4),.06)
     return f
 def s_bite(t,T):
-    b=cue('bite',1); hit=b+.42; day(); show(bites,t>hit+.35); who((-.40,-.6,0),.12,(-1.0,.25,0),.2); q=t-hit
-    if q<0: rr=smooth((t-.2)/.5); snake(lsnake(1.05,-.62,rr,t,sp=2),t,(-1,0,-.1)); you.pose(wide=1.05,la=(0,.4),ra=(1.2,.5),head=(0,0,.1),blink=blink(t)); kid(t)
+    b=cue('bite',1); hit=b+.10; day(); show(bites,t>hit+.35); who((-.40,-.6,0),.12,(.38,.55,0),-.1); q=t-hit
+    if q<0: rr=.55+.45*smooth(t/.5); snake(lsnake(1.05,-.62,rr,t,sp=2),t,(-1,0,-.1)); you.pose(wide=1.5,brow=.3,la=(0,.9),ra=(0,.9),head=(.15,0,.45),blink=False); panic(t)
     else:
         k=smooth(q/.10)*(1-smooth((q-.5)/.25)); 
         def f(u): a=Vector(lsnake(1.05,-.62,1,t,sp=6)(u)); w=max(0,1-u/.45); return a+Vector((-1.02*k*w**.8,-.02*w,(-.42*k)*w))
         snake(f,t,(-1,0,-.05)); you.pose(la=(0,2.4+.3*sin(t*24)),ra=(0,2.4-.3*sin(t*24)),wide=1.85,brow=.6,hop=.26*abs(sin(max(0,q-.3)*9)),head=(-.2,0,0)); panic(t)
-    cams(t,[(0,(.15,-5.6,1.4),(.15,-5.2,1.3),(.15,0,.82),42,0),(hit-.12,(.02,-4.5,.95),(.0,-4.2,.95),(-.02,-.3,.64),42,0),(hit+.50,(.05,-5.4,1.4),(.05,-5.0,1.35),(.05,0,.90),42,0)])
+    cams(t,[(0,(1.5,-4.9,.55),(1.3,-4.5,.55),(.06,-.1,.80),38,0),(hit-.10,(.02,-4.5,.95),(.0,-4.2,.95),(-.02,-.3,.64),42,0),(hit+.50,(.05,-5.4,1.4),(.05,-5.0,1.35),(.05,0,.90),42,0)])
 def s_away(t,T):
     b,c=cue('away',1),cue('away',2); day(); u=smooth(t/.7); who((-.25-.35*u,-.6,0),.55); j=t<.8; you.pose(la=(.2,1.0),ra=(.2,1.0),hop=.20*abs(sin(t*9))*j,wide=1.4 if t<c else 1.15,brow=.4*(t<c),head=(.12,0,.12*sin(t*4))); 
     sx=.95 if t<c else .95+.0; rr=1 if t<c else 1-smooth((t-c)/.3); dx=0 if t<c else 2.2*max(0,t-c-.2); snake(lsnake(sx+dx,-.55+.9*min(1,dx),rr*.95,t,sp=8 if t>c else 3,am=.11,dirx=1 if 1 else -1),t,(-1,-.15,0)) if t<c+.2 else snake(lambda u:(sx+1.6-1.6*u+dx-1.2,-.55+.55*min(1,dx)+.12*sin(u*11-t*12),.06),t)

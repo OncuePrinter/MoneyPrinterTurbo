@@ -29,24 +29,26 @@ naps=[]
 for c in(C1,C2,C3): e=empty((-.62,0,-.02),c.body); box((-.02,0,-.12),(.06,.44,.34),white,e,rot=(0,.5,0),bev=.02); [box((-.055,y,-.13),(.05,.06,.30),redm,e,rot=(0,.5,0),bev=0) for y in(-.13,.0,.13)]; naps.append(e)
 swe=[torus((0,-.045,0),r_,.010,white,e) for e in you.eyes for r_ in(.018,.036)]; [setattr(o,'rotation_euler',(pi/2,0,0)) for o in swe]
 ALL+=[C1.root,C2.root,C3.root,G,river,*lil,bucket,*ff,*rings,*drops,*foam,*stars,gl,arrw,dbl,*zz,*naps,*swe]
-def day(w=1): sky((.55,.76,.92),.78); lights(470,190,220,kc=(1,.94,.80)); show(G); show(river,w); river.location.z=-1.0; [(show(l,w),setattr(l.location,'z',.02+.01*sin(l.location.x*3))) for l in lil]
+def day(w=1): sky((.46,.70,.95),.55); lights(740,170,300,kc=(1,.90,.66)); show(G); show(river,w); river.location.z=-1.0; [(show(l,w),setattr(l.location,'z',.02+.01*sin(l.location.x*3))) for l in lil]
 def rip(t,i,x,y,s=.8,z=.02): u=(t*.7+i*.5)%1; o=rings[i]; show(o); o.location=(x,y,z); o.scale=(s*(.5+u),s*(.5+u),.6*(1-u)+.05)
 def spl(t,x,y,s=1,z=0,n=40):
     for i,o in enumerate(drops[:n]): v=(t*2+i*.37)%1; a=i*2.4; show(o); o.location=(x+.7*s*cos(a)*(.4+v),y+.5*s*sin(a)*(.4+v),z+(1.9*v-2.0*v*v)*s*(.7+.3*(i%3))); o.scale=(.075*(1-v)+.012,)*3
     for i,o in enumerate(foam): a=i*.95; show(o); o.location=(x+.75*s*cos(a)+.05*sin(t*9+i),y+.45*s*sin(a),z+.02); o.scale=((.13+.07*sin(t*11+i*2))*s,)*3
 def kbk(x,y,z=0): show(bucket); bucket.location=(x,y,z)
 def s_log(t,T):
-    b=cue('log',1); c=cue('log',1,.62); day(); 
-    if t<c: C1.at(.55-.18*t,-1.35,-.44+.015*sin(t*3),-.12); C1.pose(t,0,sway=.05,lid=1); [rip(t,i,.1,-1.3,1.1) for i in(0,1)]
-    else: C1.at(.55-.18*c+.75*smooth((t-c)/.4),-1.25,-.44+.40*smooth((t-c)/.3)+.02*sin(t*3),-.12+.40*smooth((t-c)/.4)); C1.pose(t,pop(t-c,.3)*.95,sway=.3); spl(t,.4,-1.35,.9,n=24)
-    who((-.30,.62,.06),.0,(.55,.72,.07),-.25); kbk(.86,.50,.05)
-    if t<c: you.pose(wide=1.05,la=(.2,.4),ra=(.9,.2),head=(.30,0,.1),blink=blink(t)); kid(t,wide=1)
-    else: you.pose(la=(0,2.3+.3*sin(t*22)),ra=(0,2.3-.3*sin(t*22)),wide=1.8,brow=.6,hop=.12*abs(sin(t*14)),lean=-.12); panic(t)
-    cams(t,[(0,(.05,-6.4,2.3),(.05,-6.0,2.2),(.05,-.2,.62),40,0),(c,(-.05,-5.6,1.9),(-.05,-5.0,1.7),(-.05,-.4,.60),40,0)])
+    b=cue('log',1); c=cue('log',1,.42); day(); q=t-c; cx=.66-.34*min(t,c)
+    if t<c:      # Kevin rides the "log" with his bucket of fish
+        C1.at(cx,-1.25,-.40+.02*sin(t*4),-.10); C1.pose(t,0,sway=.12,lid=1 if t<c-.25 else 0); [rip(t,i,cx-.3,-1.25,1.1) for i in(0,1)]; who((-.42,.62,.06),.45,(cx-.02,-1.27,.29+.02*sin(t*4)),-.15); kbk(cx+.34,-1.27,.27+.02*sin(t*4)); kid(t,flap=.9*abs(sin(t*9)),wide=1,hop=.05*abs(sin(t*9)))
+        you.pose(wide=1.05 if t<b else 1.5,la=(.2,.4),ra=(1.4,.3),head=(.15,0,0),blink=False,brow=.2)
+    else:
+        k=smooth(q/.38); C1.at(cx+.50*k,-1.15,-.40+.42*smooth(q/.25)+.02*sin(t*3),-.10+.35*k); C1.pose(t,pop(q,.25)*.95,sway=.3); spl(t,.35,-1.25,.9,n=24)
+        who((-.42,.62,.06),.15,(cx-.02+(.60-cx)*k,-1.27+2.0*k,.29-.22*k+.85*sin(pi*k)),-.15); kbk(cx+.34+(.95-cx-.34)*k,-1.27+1.85*k,.27-.2*k+1.0*sin(pi*k)); bucket.rotation_euler=(0,2*pi*k,0)
+        you.pose(la=(0,2.3+.3*sin(t*17)),ra=(0,2.3-.3*sin(t*17)),wide=1.8,brow=.6,hop=.10*abs(sin(t*14)),lean=-.12); panic(t,hop=.10*abs(sin(t*18)))
+    cams(t,[(0,(-.55,-5.2,1.15),(-.40,-4.8,1.1),(.05,-.2,.72),38,0),(c,(-.75,-5.0,.85),(-.65,-4.6,.8),(.05,-.3,.78),36,0)],.02)
 def runp(t,sp=20): you.pose(la=(1.4*sin(t*sp),.1),ra=(-1.4*sin(t*sp),.1),lean=.28,hop=.13*abs(sin(t*sp)),wide=1.6,brow=.55); you.legs.rotation_euler=(.65*sin(t*sp),0,0)
 def s_run(t,T):
     b,c,d=cue('run',1),cue('run',2),cue('run',3); day(0); G.location=((t*2.6)%4.0-2,-3.2,-.14)
-    if t<d: C1.at(1.75-.20*sin(t*3),-.5,0,0,.82); C1.pose(t,.35+.35*abs(sin(t*9)),walk=t*17+.01,sway=.35,sp=12,hop=.05*abs(sin(t*17))); who((-.42-.06*t,-.55,0),-pi/2+.3,(-.80-.06*t,-.05,0),-pi/2+.3); runp(t); panic(t,hop=.12*abs(sin(t*18))); show(arrw,t>c); arrw.location=(-.55-.1*sin(t*10),-.6,2.15); arrw.rotation_euler=(0,-pi/2,0); arrw.scale=(.95*pop(t-c),)*3; L=[(0,(.12,-7.0,1.6),(.12,-6.6,1.5),(.12,0,.98),40,0)]
+    if t<d: C1.at(1.75-.20*sin(t*3),-.5,0,0,.82); C1.pose(t,.35+.35*abs(sin(t*9)),walk=t*17+.01,sway=.35,sp=12,hop=.05*abs(sin(t*17))); who((-.42-.06*t,-.55,0),-pi/2+.3,(-.80-.06*t,-.05,0),-pi/2+.3); runp(t); panic(t,hop=.12*abs(sin(t*18))); show(arrw,t>c); arrw.location=(-.55-.1*sin(t*10),-.6,2.15); arrw.rotation_euler=(0,-pi/2,0); arrw.scale=(.95*pop(t-c),)*3; L=[(0,(-1.3,-6.2,.95),(-1.0,-5.9,.95),(.10,0,.98),40,0)]
     else:
         q=t-d; G.location=(0,-3.2,-.14); w=(q*1.15)%1 if 0 else q/(T-d); X=.55-1.15*w; y=-.5+.65*(2*abs(2*((w*2.2)%1)-1)-1); dirn=1 if ((w*2.2)%1)<.5 else -1; who((X,y-.1,0),-pi/2-dirn*-.7,None); runp(t); show(kev.root,0); C1.at(X+1.95-.40*smooth(w),-.6,0,0,.80); C1.pose(t,.3+.7*abs(sin(t*8)),walk=t*17,sway=.3,sp=12)
         for i,o in enumerate(zz): u=i/25; show(o,u<w); o.location=(.55-1.15*u,-.6+.65*(2*abs(2*((u*2.2)%1)-1)-1),.05)

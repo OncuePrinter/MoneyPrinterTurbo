@@ -28,19 +28,19 @@ card=empty(); box((0,0,0),(.78,.03,.52),mat('crd',(.30,.35,.85),.3,bump=0),card,
 spots=[ball((x,-.30+.03*abs(x)*3,z),(.045,.03,.045),mat('bmp',(0,0,0)),you.head) for x,z in((-.23,.16),(.20,.10),(.02,.10),(-.05,.30),(.26,.24),(-.27,.27))]+[ball((x,y,z),(.05,.05,.05),mat('bmp',(0,0,0)),you.head) for x,y,z in((-.30,-.15,.55),(.18,-.22,.60))]
 clinic=empty(); box((0,0,1.3),(2.8,1.2,2.6),white,clinic); box((0,-.62,.75),(.8,.06,1.5),mat('drc',(.45,.75,.90),.3),clinic); [box((0,-.64,2.05),s,redm,clinic,bev=.01) for s in((.6,.06,.2),(.2,.08,.6))]
 ALL+=[G,hive,kh,*bees,stump,pond,reeds,*bub,*rings,*drops,*alarm,*dust,cover,car,armc,stg,card,*spots,clinic]
-def day(): sky((.50,.74,1),.8); lights(510,190,230,kc=(1,.95,.82)); show(G)
+def day(): sky((.42,.68,1),.57); lights(770,170,300,kc=(1,.90,.68)); show(G)
 def bee(i,p,face=0,t=0): e=bees[i]; show(e); e.location=p; e.rotation_euler=(.2*sin(t*30+i),0,face); [setattr(w,'scale',(.03,.018,.045*(.5+.5*abs(sin(t*40+i))))) for w in e.children[-2:]]
 def swarm(t,c,r,n=44,sp=3.2,face=None):
     for i in range(n): a=t*sp*(1+.3*(i%3))+bees[i]['ph']; b=i*2.4; k=.45+.55*((i*7)%10)/10; x,y,z=r[0]*k*cos(a+b),r[1]*k*sin(a*1.3+b),r[2]*k*sin(a*.9+b*1.7); bee(i,(c[0]+x,c[1]+y,c[2]+z),(face if face is not None else a+b+pi),t)
 def runp(t,sp=20): you.pose(la=(1.4*sin(t*sp),.1),ra=(-1.4*sin(t*sp),.1),lean=.28,hop=.13*abs(sin(t*sp)),wide=1.6,brow=.55); you.legs.rotation_euler=(.65*sin(t*sp),0,0)
 def s_hive(t,T):
-    b=cue('hive',1); k=b+.10; day(); show(stump); stump.location=(.42,-.55,0); show(hive); who((-.40,-.45,0),1.35 if t<k+.5 else .3,(1.0,.55,0),-.4)
+    b=cue('hive',1); k=.30; day(); show(stump); stump.location=(.42,-.55,0); show(hive); who((-.40,-.45,0),1.35 if t<k+.5 else .3,(1.0,.55,0),-.4)
     if t<k: u=t/k; hive.location=(.42,-.55,.36+.01*sin(t*30)); you.pose(la=(.9*sin(t*12),.2),ra=(-.9*sin(t*12),.2),lean=-.15*u,wide=1.1); you.legs.rotation_euler=(.55*smooth((t-k+.35)/.3),0,0); kid(t); [bee(i,(.42+.35*cos(t*4+i*2),-.7+.2*sin(t*5+i),.9+.15*sin(t*6+i*2)),t*4+i*2,t) for i in range(4)]
     else:
         q=t-k; hive.location=(.42+2.0*min(q,.45),-.55+1.5*min(q,.45),.36+3.0*q-5.2*q*q if q<.62 else .20); hive.rotation_euler=(0,q*9 if q<.62 else 5.6,0)
         you.pose(la=(0,1.4 if q<.45 else 2.4+.3*sin(t*22)),ra=(0,1.4 if q<.45 else 2.4-.3*sin(t*22)),lean=-.15 if q<.45 else 0,wide=1.2 if q<.45 else 1.8,brow=0 if q<.45 else .6,hop=.1*abs(sin(t*14))*(q>.45)); you.legs.rotation_euler=(-1.0*max(0,1-q*3),0,0); panic(t)
         if q>.25: v=smooth((q-.25)/.8); swarm(t,(.95-.55*v,.1-.2*v,.75+.95*v),(.15+1.0*v,.2+.6*v,.15+.75*v))
-    cams(t,[(0,(.15,-5.6,1.5),(.15,-5.2,1.4),(.15,0,.90),42,0),(k+.5,(.05,-5.2,1.4),(.05,-4.8,1.3),(.05,0,1.0),42,0)])
+    cams(t,[(0,(-1.1,-5.2,.75),(-.9,-4.9,.75),(.12,0,.92),38,0),(k+.55,(.35,-5.0,1.2),(.25,-4.5,1.15),(.05,0,1.05),40,0)],.02)
 def s_run(t,T):
     b=cue('run',1); day(); G.location=((t*3.4)%7-3.5,0,0); who((-.55,-.6,0),-pi/2+.3,(-.95,-.05,0),-pi/2+.3); runp(t); panic(t,hop=.12*abs(sin(t*18)))
     for i in range(44): u=(i%11)/11; w=.55*u; a=t*5+i*1.7; bee(i,(.15+1.1*u+.08*sin(a),-.55+w*.6*sin(i*2.4)+.06*cos(a),1.12+w*cos(i*2.4)+.06*sin(a*1.3)),.0,t)
