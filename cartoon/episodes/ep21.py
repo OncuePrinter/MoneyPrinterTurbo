@@ -57,7 +57,7 @@ def s_bite(t,T):
     if q<0: rr=.55+.45*smooth(t/.5); snake(lsnake(1.05,-.62,rr,t,sp=2),t,(-1,0,-.1)); you.pose(wide=1.5,brow=.3,la=(0,.9),ra=(0,.9),head=(.15,0,.45),blink=False); panic(t)
     else:
         k=smooth(q/.10)*(1-smooth((q-.5)/.25)); 
-        def f(u): a=Vector(lsnake(1.05,-.62,1,t,sp=6)(u)); w=max(0,1-u/.45); return a+Vector((-1.02*k*w**.8,-.02*w,(-.42*k)*w))
+        def f(u): a=Vector(lsnake(1.05,-.62,1,t,sp=6)(u)); w=max(0,1-u/.45); return Vector((a.x-1.02*k*w**.8,a.y-.02*w,.06+(a.z-.06)*(1-.70*k)+.05*k*sin(min(1,u/.45)*pi)))
         snake(f,t,(-1,0,-.05)); you.pose(la=(0,2.4+.3*sin(t*24)),ra=(0,2.4-.3*sin(t*24)),wide=1.85,brow=.6,hop=.26*abs(sin(max(0,q-.3)*9)),head=(-.2,0,0)); panic(t)
     cams(t,[(0,(1.5,-4.9,.55),(1.3,-4.5,.55),(.06,-.1,.80),38,0),(hit-.10,(.02,-4.5,.95),(.0,-4.2,.95),(-.02,-.3,.64),42,0),(hit+.50,(.05,-5.4,1.4),(.05,-5.0,1.35),(.05,0,.90),42,0)])
 def s_away(t,T):

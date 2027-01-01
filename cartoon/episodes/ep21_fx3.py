@@ -19,3 +19,4 @@ def sound3():
     [play('heart',l+.1+k*.6,.8,k) for k in range(1)]; steps3(cq('still',1),h,.196,.5); [play('heart',cq('still',1)+k*.38,.6,k) for k in range(5)]; squawk(cq('still',1)+.4,.45)
     steps3(h,cq('hosp',1),.17,.4); play('carhorn',h+.2,.15,0,.6,1.3); play('door',cq('hosp',1),.4); cheer3(AV+.05,.35)
     cluck3(S['end']['t']+.4,.4); his(e+.28,1.6,.7); play('rattle',e+.5,.4,0,1.2); play('thud2',e+.3,.4); squawk(NK,.8); squawk(NK+.5,.6,1); steps3(NK,END,.16,.4); end3()
+ENDY=1420
