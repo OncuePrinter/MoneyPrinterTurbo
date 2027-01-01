@@ -17,3 +17,4 @@ def sound3():
     amb('birds2',f,TOT,.10,lo=300); amb('flow',f,TOT,.14,8); play('pop2',f+.35,.5); play('bubbles',cq('safe',1),.45,0,.5); play('splash3',cq('safe',1)+.15,.35,1,.5)
     [(play('whoosh3',b+k*.257,.25,0,.25,1.5),snapj(b+.12+k*.257,.45)) for k in range(int((CC-b-.1)/.257))]; [cluck3(b+.2+k*.7,.4,k) for k in range(2)]
     play('door',CC+.40,.3); grr(CC+.7,.7,1.2); squawk(CC+1.0,.55); end3()
+ENDY=1440
