@@ -16,3 +16,4 @@ def sound3():
     [play('finger',cq('call',1)+.12+k*.13,.35,k,.06,1.5) for k in range(6)]; cluck3(c+.1,.3)
     amb('bell1',g,GH,.15); play('engine',cq('gate',0,.62)-.1,.55,0,1.0,1.25); play('woodcrack',GH-.02,1.2,0,.5); play('woodbreak',GH,1.1); play('woodcrack',GH+.35,.5,2); play('thud1',GH,.7)
     play('tires',e,.6,0,1.2); play('hiss',ST+.05,.6,3,1.1); cheer3(ST+.1,.35); horn3(KV+.02,.5,.6,1.25); horn3(KV+.65,1.0,.6,1.25); squawk(KV+.15,.6); squawk(KV+1.1,.5,1); end3()
+ENDY=1330

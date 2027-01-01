@@ -126,7 +126,7 @@ def frame(k):
     if q!=last[0]: last[:]=q,ImageEnhance.Contrast(ImageEnhance.Color(Image.open(q).convert('RGB')).enhance(1.22)).enhance(1.10)
     im=camera(last[1],t); fx.draw(im,t)
     if t<END: captions(im,t)
-    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,250,popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,410,popk(t-END-.1) if t-END>.1 else .05)
+    else: put(im,lab("DON'T PANIC,",130,Wt,sw=16),W/2,getattr(fx,'ENDY',250),popk(t-END+.02)); put(im,lab('KEVIN',200,Or,sw=18),W/2,getattr(fx,'ENDY',250)+160,popk(t-END-.1) if t-END>.1 else .05)
     return im.tobytes()
 if __name__=='__main__':
     audio()
