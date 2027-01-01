@@ -13,3 +13,4 @@ def sound3():
     amb('rain',a,f,.22,lo=100,hi=2500); amb('bubbles',a,f,.45,3); amb('rumble',a,f,.25); [play('drips',a+.3+k*.5,.3,k) for k in range(6)]; squawk(a+1.5,.45)
     amb('rain',f,TOT,.50,6); amb('wind',f,TOT,.16); play('thunder2',f+.05,.7); play('flutter',cq('roof',2),.5); play('flutter',cq('roof',2)+.6,.45); play('horn2',cq('roof',2)+.9,.16,0,.9,1.3); amb('engine',f+1.5,TOT,.10,hi=900)
     cluck3(cq('end',2)+.1,.5); play('bell',POP-.02,.6,0,.5); play('pop1',POP,.6,2); squawk(POP+.25,.6); play('crunch',POP+1.0,.5); end3()
+ENDY=1420
