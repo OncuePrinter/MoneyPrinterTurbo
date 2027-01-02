@@ -1,11 +1,12 @@
 LO,DO_,SH_,ST2_,NE,EN=[S[k]['t'] for k in('low','door','shut','stuck','never','end')]; HAPPY=EN
 HT=cq('door',1); SL_=cq('shut',2)+.33; CK=cq('end',2); Z=cq('end',3)+1.35
 HITS=[(.1,8),(SL_,14),(CK,8)]
+DROPS=[(CK-.5,CK)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(LO,'Smoke rises. Crawl,|the good air is low'),(DO_,'Touch the door first.|Hot? Do not open it'),(SH_,'Close doors behind you.|It slows the fire'),(ST2_,'Trapped? Block the gap|and wave at a window'),(NE,'Once you are out,|never go back in'),(EN,None)])
     if cq('door',2)-.05<=t<SH_: cross(im,W*.66,820,.5*popk(t-cq('door',2)+.05))
-    if cq('never',2)-.1<=t<EN: cross(im,W*.36,960,.5*popk(t-cq('never',2)+.1))
+    if cq('never',2)-.1<=t<EN: cross(im,W*.17,930,.42*popk(t-cq('never',2)+.1))
 def sound3():
     cuts3(); amb('fire',0,LO,.5); play('pant1',.8,.35,0,.8); squawk(1.4,.5); cluck3(.4,.35)
     amb('fire',LO,DO_,.35); play('cloth2',LO+.15,.8); play('thud2',LO+.35,.6); t=cq('low',3)-.1

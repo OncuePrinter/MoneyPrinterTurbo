@@ -1,6 +1,7 @@
 TP,RI,BA,MI,DE,BB,EN=[S[k]['t'] for k in('top','rinse','back','milk','dent','baby','end')]; HAPPY=MI
 NO=cq('rinse',2); IN=BA+.55; PL=cq('milk',1)+.18+.24; UP=cq('baby',2)+.05; G=cq('end',4)-.12
 HITS=[(.42,16),(IN,10),(G,12)]
+DROPS=[(G-.5,G)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(TP,'Hold the white part.|Never touch the root'),(RI,'Rinse it quickly.|Never scrub it'),(BA,'Push it back in and|bite gently on a cloth'),(MI,'If you cannot, keep it|in milk, not water'),(DE,'Reach a dentist|within 30 minutes'),(BB,'Never put a baby|tooth back in'),(EN,None)])

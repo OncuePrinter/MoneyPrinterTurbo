@@ -1,6 +1,7 @@
 HE,CO_,OU_,GE,AL,EN=[S[k]['t'] for k in('head','co','out','gen','alarm','end')]; HAPPY=EN
 GO=cq('out',1); G2,G3=cq('gen',1,.52),cq('gen',1,.74); BP=cq('alarm',1); Z=cq('end',3)+1.35
 HITS=[(.1,6),(GO,10),(BP,10),(Z+.2,12)]
+DROPS=[(Z-.5,Z)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(HE,'Headache and dizzy?|And the whole house too?'),(CO_,'You cannot smell it, and|it can just feel like the flu'),(OU_,'Get outside first.|Then call for help'),(GE,'Never run these indoors,|not even in a garage'),(AL,'Put an alarm near|every bedroom'),(EN,None)])

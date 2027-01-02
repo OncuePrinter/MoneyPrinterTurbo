@@ -1,5 +1,5 @@
-ST,SE,HO,JU,HP,EN=[S[k]['t'] for k in('stay','walk1','honk','jump','hop','end')]; HAPPY=EN
-F0=cq('walk1',0,.78); JP=cq('jump',1,.72); ZP=cq('end',3)+.95; DROPS=[(ZP-.6,ZP)]; PE=cq('honk',2)
+ST,SE,HO,JU,HP,EN=[S[k]['t'] for k in('stay','step','honk','jump','hop','end')]; HAPPY=EN
+F0=cq('step',0,.78); JP=cq('jump',1,.72); ZP=cq('end',3)+.95; DROPS=[(ZP-.6,ZP)]; PE=cq('honk',2)
 HITS=[(.5,22),(F0,20),(JP+.48,12),(ZP,26)]
 ENDY=1420
 def draw(im,t):

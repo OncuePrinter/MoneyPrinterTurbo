@@ -1,6 +1,7 @@
 TE,CR,FR,HO,SE,EN=[S[k]['t'] for k in('temp','crack','front','horn','see','end')]; HAPPY=EN
-B=cq('horn',1); K=cq('end',2); Z=cq('end',3)+1.55
-HITS=[(.1,5),(B,10),(K,6)]
+B=cq('horn',1); KQ=cq('end',2); Z=cq('end',3)+1.55
+HITS=[(.1,5),(B,10),(KQ,6)]
+DROPS=[(Z-.5,Z)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(TE,'About 11°C (20°F) hotter|in just ten minutes'),(CR,'Opening the window a bit|barely cools the car'),(FR,'Climb to the front doors.|They open from inside'),(HO,'The horn works even when|the car is turned off'),(SE,'See a kid in a hot car?|Call for help right away'),(EN,None)])
@@ -14,4 +15,4 @@ def sound3():
     while t<SE-.3: play('carhorn',t,.55,0,.45); t+=.75
     squawk(B+.1,1.0); play('flap',B+.1,.7)
     amb('birds',SE,TOT,.10); [play('thud3',SE+.2+.4*i,.3) for i in range(7)]; play('pop2',cq('see',1),.5); cluck3(cq('see',2)+.4,.4)
-    cheer3(EN+.05,.3); play('pant1',cq('end',0),.5,0,.9,.8); amb('sizzle2',K-.05,TOT,.35); play('boing',cq('end',3)+.05,.45,0,.5); cluck3(K+.4,.5); play('whoosh2',Z,.4); play('mud',Z+.5,.5,0,.3,1.5); play('pop2',Z+.5,.5); cluck3(Z+.8,.6)
+    cheer3(EN+.05,.3); play('pant1',cq('end',0),.5,0,.9,.8); amb('sizzle2',KQ-.05,TOT,.35); play('boing',cq('end',3)+.05,.45,0,.5); cluck3(KQ+.4,.5); play('whoosh2',Z,.4); play('mud',Z+.5,.5,0,.3,1.5); play('pop2',Z+.5,.5); cluck3(Z+.8,.6)

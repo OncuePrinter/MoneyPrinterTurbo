@@ -1,6 +1,7 @@
 PU,WH,BT_,WT,WD_,EN=[S[k]['t'] for k in('pull','why','breath','water','wood','end')]; HAPPY=WT
 SN=cq('pull',1); IC_=cq('why',0,.5)+.1; FR=cq('water',2)+1.05; KV=cq('end',2)
 HITS=[(.1,6),(IC_+.3,8),(FR,14),(KV,8)]
+DROPS=[(KV-.5,KV)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(PU,'Do not pull. Pulling|can tear your tongue'),(WH,'Metal drains heat fast, so|spit freezes like glue'),(BT_,'Breathe slow, warm air|right onto it'),(WT,'Warm water, never hot.|Then wiggle it loose'),(WD_,'Wood drains heat slowly,|so it will not grab you'),(EN,None)])

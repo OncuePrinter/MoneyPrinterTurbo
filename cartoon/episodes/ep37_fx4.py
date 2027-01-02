@@ -1,6 +1,7 @@
 PE,SE,PI,HO,DE,EN=[S[k]['t'] for k in('pee','sea','pick','hot','dead','end')]; HAPPY=HO
 FW=cq('sea',1); FR=cq('sea',2)+.55; BH=cq('pick',1); Z1=cq('dead',1)+.95; Z2=cq('end',3)+1.0
 HITS=[(.08,8),(FR,10),(Z1,12),(Z2,14)]
+DROPS=[(Z2-.5,Z2)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(PE,'Peeing on it is a myth,|and can make it worse'),(SE,'Rinse with sea water.|Fresh water sets it off'),(PI,'Lift the strings off|with tweezers'),(HO,'Soak it in hot water|for 30 minutes'),(DE,'Dead jellyfish|can still sting'),(EN,None)])

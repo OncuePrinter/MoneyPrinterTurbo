@@ -1,6 +1,7 @@
 AR,FL_,WA_,DR,YE,EN=[S[k]['t'] for k in('arms','flow','wall','drop','yell','end')]; HAPPY=cq('end',2)-.1
 RV=cq('end',2)-.08
 HITS=[(.1,6),(AR+.3,5),(DR+.35,8),(RV,14)]
+DROPS=[(RV-.5,RV)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(AR,'Arms up like a boxer.|It saves room to breathe'),(FL_,'Never push back. Ride it,|then slip out sideways'),(WA_,'Keep away from walls.|They trap you'),(DR,'Leave anything you drop.|Staying up matters most'),(YE,'Save your breath, and|leave early if it is packed'),(EN,None)])

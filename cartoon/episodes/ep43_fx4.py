@@ -1,6 +1,7 @@
 LV,VA,AS,HO,RO,EN=[S[k]['t'] for k in('lava','valley','ash','home','roof','end')]; HAPPY=EN
 B2=cq('lava',1); MG=cq('ash',1); GG=cq('ash',3); CU=cq('home',1); FN=cq('home',2); CR=cq('roof',1,.78); RV=cq('end',3)-.08; Z=cq('end',3)+1.25
 HITS=[(.1,20),(B2,10),(CR,20),(Z,14)]
+DROPS=[(Z-.5,Z)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(LV,'Lava is usually slow. Hot|gas clouds outrun a car'),(VA,'Avoid valleys and rivers.|Get to high ground'),(AS,'Ash is rock and glass.|Wear a mask and goggles'),(HO,'Stay inside. Close windows|and turn off the fans'),(RO,'Wet ash is heavy. It|can bring a roof down'),(EN,None)])

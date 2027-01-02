@@ -1,6 +1,7 @@
 TW,CT,PL_,CM,LD,EN=[S[k]['t'] for k in('two','cut','pull','comp','land','end')]; HAPPY=LD
 BG=cq('two',1); SPR_=cq('two',2); SN=cq('cut',0,.72); OP=PL_+.32; LC=cq('comp',1); AL=cq('comp',2); PO=cq('comp',3); TD=cq('land',3)-.05; RV=cq('end',2)-.08; Z=cq('end',3)+1.15
 HITS=[(.1,5),(OP,14),(TD,14),(Z+.35,8)]
+DROPS=[(RV-.5,RV)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(TW,'Every skydiver has a|second, spare parachute'),(CT,'Cut the bad one loose|first, or they tangle'),(PL_,'Then pull the spare|while you are still high'),(CM,'A tiny computer can|open the spare for you'),(LD,'Feet together, knees|bent, and roll'),(EN,None)])

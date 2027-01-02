@@ -1,6 +1,7 @@
 GA_,LI,PH_,OU_,CA_,EN=[S[k]['t'] for k in('gas','light','phone','out','call','end')]; HAPPY=CA_
 B2=cq('gas',1); PR=cq('gas',2); BM=cq('light',2,.80); Z=cq('end',4)+1.25
 HITS=[(.1,6),(BM,26),(Z+.28,14)]
+DROPS=[(Z-.5,Z)]
 ENDY=1420
 def draw(im,t):
     facts(im,t,[(GA_,'The rotten egg smell is|added so you notice a leak'),(LI,"Don't flip any switch.|One spark can light it"),(PH_,'No flames and no phones|until you are outside'),(OU_,'Everybody out. Leave|the door open behind you'),(CA_,'Call from far away, and|stay out until it is safe'),(EN,None)])

@@ -23,7 +23,7 @@ def s_lost(t,T):
 def s_stay(t,T):
     b,c=cue('stay',1),cue('stay',2)
     if t<c-.05: des(t); car(t,(.55,.75,0),0,1); k=smooth((t-.1)/.35); u=.35*min(t,.45); who((-.55-u*(1-k)*1.0,-.55,0),-1.3 if t<b-.15 else .9); you.pose(la=(.2,.5) if t<b else (1.3,.6),ra=(.2,.5) if t<b else (1.4,.4),wide=1.2,brow=.1,head=(0,0,.45*sin(t*13)*(t<b))); duck(t,.55,-.90,-.3); cams(t,[(0,(.05,-6.0,1.7),(.05,-5.6,1.65),(.03,0,1.25),38,0)],0)
-    else: q=t-c+.05; des(t,(9,30,20)); car(t,(1.0,2.2,0),.25,1,1); who((-1.35,.0,0),.3); you.root.scale=(.62,)*3; you.pose(la=(0,2.3+.3*sin(t*15)),ra=(0,2.3-.3*sin(t*15)),wide=1.4); duck(t,-.65,-.2,.2); kev.root.scale=tuple(x*.62 for x in KS0); put3(HEL,(1.4-.5*q,1.0,5.3),(0,.12,.15),.8); rot_.rotation_euler.z=t*26; cams(q,[(0,(.2,-5.6,8.6),(.2,-5.2,8.3),(.1,1.3,1.5),38,0)],0)
+    else: q=t-c+.05; des(t,(9,30,20)); car(t,(1.0,2.2,0),.25,1,1); who((-1.35,.0,0),.3); you.root.scale=(.62,)*3; you.pose(la=(0,2.3+.3*sin(t*15)),ra=(0,2.3-.3*sin(t*15)),wide=1.4); duck(t,-.65,-.2,.2); kev.root.scale=tuple(x*.62 for x in KS0); put3(HEL,(1.4-.5*q,1.0,4.3),(0,.12,.15),.8); rot_.rotation_euler.z=t*26; cams(q,[(0,(.2,-5.6,8.6),(.2,-5.2,8.3),(.1,1.3,1.5),38,0)],0)
 def s_shade(t,T):
     b,c,d=[cue('shade',i) for i in(1,2,3)] if 'z' in '' else (cue('shade',1),cue('shade',2),cue('shade',2)); des(t); lights(520,170,230,kc=(1,.88,.68)); car(t,(.10,.75,0),0,1); show(SHD); hot=c<=t; k=smooth((t-b+.15)/.3); jump=hot*(1-smooth((t-c-.9)/.3)); oncus=t>=c+1.0
     for i,o in enumerate(HEATW): u=(t*.7+i/12)%1; put3(o,(-1.5+.27*i,-1.05-.2*(i%2),.05+.7*u),(0,0,0),.055*sin(pi*u)+.001); show(o,hot)
