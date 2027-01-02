@@ -27,7 +27,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; } .row > .grow { flex:1; min-width:180px; }
 .good { color:var(--good); } .bad { color:var(--bad); } a { color:var(--go); overflow-wrap:anywhere; } summary { cursor:pointer; font-weight:600; }
 #message { position:sticky; top:0; z-index:2; } #message:empty { display:none; }
-dialog { max-width:460px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:22px; } dialog::backdrop { background:#0008; }
+dialog { max-width:460px; max-height:85vh; overflow:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); padding:22px; } dialog::backdrop { background:#0008; }
 .file { overflow-wrap:anywhere; }
 </style>
 </head>
@@ -39,6 +39,7 @@ dialog { max-width:460px; border:1px solid var(--line); border-radius:12px; back
 
   <h2>Videos ready to post</h2>
   <p class="soft">From the folder <span id="folder" class="file"></span></p>
+  <div class="row"><button id="schedule-all">Schedule every video that has a time</button></div>
   <div id="videos"></div>
 
   <h2>What happened</h2>
@@ -71,7 +72,7 @@ dialog { max-width:460px; border:1px solid var(--line); border-radius:12px; back
   </details>
 </main>
 <dialog id="confirm">
-  <h3>Post this video?</h3>
+  <h3>Ready to post?</h3>
   <div id="confirm-text"></div>
   <div class="row"><button id="confirm-yes" class="go">Yes, post it</button><button id="confirm-no">Go back</button></div>
 </dialog>

@@ -64,6 +64,9 @@ class App:
             "title": str(details.get("title", "")),
             "description": str(details.get("description", "")),
             "channel": str(details.get("channel", "")),
+            # Local time as the page's date box writes it, such as 2027-01-03T09:00.
+            "publish_at": str(details.get("publish_at", "")),
+            "realistic_ai": details.get("realistic_ai") is True,
         }
 
     def state(self) -> dict:

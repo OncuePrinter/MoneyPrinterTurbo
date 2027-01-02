@@ -68,29 +68,35 @@ function videoCard(video, state, draft) {
     box.disabled = Boolean(earlier);
     return { account, box, label };
   });
-  const time = el("input", { type: "datetime-local", value: draft ? draft.time.value : "" });
+  const time = el("input", { type: "datetime-local", value: draft ? draft.time.value : video.publish_at });
   const [madeWithAi, aiLabel] = tick("Made with AI (tells Facebook)", true);
-  const [realisticAi, realLabel] = tick("Looks real but is AI (tells YouTube). Leave off for cartoons.", false);
+  const [realisticAi, realLabel] = tick("Looks real but is AI (tells YouTube). Leave off for cartoons.", draft ? draft.realisticAi.checked : video.realistic_ai);
   const send = el("button", { className: "go", textContent: "Post" });
+  const picks = () => choices.filter((c) => c.box.checked);
+  const publishTime = () => (time.value ? new Date(time.value).getTime() / 1000 : null);
+  const submit = async () => {
+    send.disabled = true;
+    const answer = await act("post", {
+      file: video.file, sha256: video.sha256, title: title.value, description: description.value,
+      accounts: picks().map((c) => c.account.id), publish_at: publishTime(),
+      made_with_ai: madeWithAi.checked, realistic_ai: realisticAi.checked,
+    }, "Started. Keep the app open until it says Posted or Scheduled.");
+    if (!answer) send.disabled = false;
+    return answer;
+  };
   send.onclick = () => {
-    const picked = choices.filter((c) => c.box.checked);
+    const picked = picks();
     if (!title.value.trim()) return say("Add a title first.", true);
     if (!picked.length) return say("Tick where to post it.", true);
-    const publishAt = time.value ? new Date(time.value).getTime() / 1000 : null;
+    const publishAt = publishTime();
     $("confirm-text").replaceChildren(
       el("p", {}, el("strong", { textContent: title.value })),
       ...picked.map((c) => el("p", { textContent: `${c.account.name} on ${PLATFORM[c.account.platform]}` })),
       el("p", { textContent: publishAt ? `Goes public ${when(publishAt)}` : "Goes public right away" }),
     );
-    $("confirm-yes").onclick = async () => {
+    $("confirm-yes").onclick = () => {
       $("confirm").close();
-      send.disabled = true;
-      const answer = await act("post", {
-        file: video.file, sha256: video.sha256, title: title.value, description: description.value,
-        accounts: picked.map((c) => c.account.id), publish_at: publishAt,
-        made_with_ai: madeWithAi.checked, realistic_ai: realisticAi.checked,
-      }, "Started. Keep the app open until it says Posted or Scheduled.");
-      if (!answer) send.disabled = false;
+      submit();
     };
     $("confirm").showModal();
   };
@@ -105,7 +111,7 @@ function videoCard(video, state, draft) {
       el("label", {}, "When (leave empty to post right away)", time),
       aiLabel, realLabel,
       el("div", { className: "row" }, send)));
-  return { node, title, description, time };
+  return { node, title, description, time, realisticAi, picks, publishTime, submit };
 }
 
 function drawVideos(state) {
@@ -126,6 +132,32 @@ function drawVideos(state) {
   const current = [...$("videos").children];
   if (current.length !== nodes.length || nodes.some((node, i) => node !== current[i])) $("videos").replaceChildren(...nodes);
 }
+
+// Every video on the page that has a time and a ticked account, soonest first.
+function planned() {
+  return [...$("videos").children]
+    .map((node) => [...cards.values()].find((entry) => entry.card.node === node)?.card)
+    .filter((card) => card && card.publishTime() && card.picks().length)
+    .sort((a, b) => a.publishTime() - b.publishTime());
+}
+
+$("schedule-all").onclick = () => {
+  const plan = planned();
+  if (!plan.length) return say("No video has both a time and a ticked account.", true);
+  $("confirm-text").replaceChildren(...plan.map((card) => el("p", {},
+    el("strong", { textContent: card.title.value }), el("br"),
+    `${card.picks().map((c) => c.account.name).join(", ")} · ${when(card.publishTime())}`)));
+  $("confirm-yes").onclick = async () => {
+    $("confirm").close();
+    const refused = [];
+    for (const card of plan) {
+      const answer = await card.submit();
+      if (!answer || answer.message) refused.push(`${card.title.value}: ${$("message").textContent}`);
+    }
+    say(refused.length ? `Not scheduled: ${refused.join(" | ")}` : `Started ${plan.length} videos. Keep the app open until each says Scheduled.`, Boolean(refused.length));
+  };
+  $("confirm").showModal();
+};
 
 function accountCard(account) {
   const row = el("div", { className: "row" }, el("div", { className: "grow" }, el("strong", { textContent: account.name }), el("p", { className: "soft", textContent: PLATFORM[account.platform] })));
