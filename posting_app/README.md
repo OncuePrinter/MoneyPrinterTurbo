@@ -12,7 +12,10 @@ confirm.
 2. A page opens in your browser. Keep the black window open while you use it.
 
 Put videos in the **Videos to post** folder. A `.json` file with the same name fills in
-the text: `{"title": "...", "description": "...", "channel": "Don't Panic, Kevin"}`.
+the text: `{"title": "...", "description": "...", "channel": "Don't Panic, Kevin"}`. Add
+`"publish_at": "2027-01-03T09:00"` (this computer's time) to fill in when it goes public,
+and `"realistic_ai": true` to tick YouTube's AI question. **Schedule every video that has a
+time** then lists them all and sends them after one confirmation.
 
 ## Connect YouTube (about 10 minutes)
 

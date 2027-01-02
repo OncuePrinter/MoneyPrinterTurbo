@@ -376,6 +376,14 @@ def test_google_key_can_be_pasted(app):
     assert app.store.google_client() == {"id": "x.apps.googleusercontent.com", "secret": "s"}
 
 
+def test_video_file_can_carry_its_time_and_ai_answer(app):
+    path = next(app.videos.glob("*.mp4")).with_suffix(".json")
+    path.write_text('{"publish_at": "2027-01-03T09:00", "realistic_ai": true}', "utf-8")
+    shown = app.state()["videos"][0]
+    assert shown["publish_at"] == "2027-01-03T09:00"
+    assert shown["realistic_ai"] is True
+
+
 def test_audience_must_be_chosen_first(app):
     app.store.save_account({**CHANNEL, "made_for_kids": None})
     with pytest.raises(ValueError, match="made for kids"):
